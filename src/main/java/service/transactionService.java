@@ -4,7 +4,7 @@
  */
 package service;
 
-import database.DatabaseConnection;
+import database.DatabaseConnectionclient;
 import java.util.List;
 import model.Transaction;
 import java.sql.*;
@@ -21,7 +21,7 @@ public class transactionService {
         List<Transaction> list = new ArrayList<>();
         String query = "SELECT * FROM transactions";
         
-        try(Connection conn = DatabaseConnection.getConnection(); Statement stmnt = conn.createStatement(); ResultSet rs = stmnt.executeQuery(query)){
+        try(Connection conn = DatabaseConnectionclient.getConnection(); Statement stmnt = conn.createStatement(); ResultSet rs = stmnt.executeQuery(query)){
             while(rs.next()){
                 list.add(new Transaction(rs.getString("transacId"),rs.getString("clientId"),rs.getString("propertyId"),rs.getString("date")));
             }
@@ -34,7 +34,7 @@ public class transactionService {
     public void addTransaction(Transaction transac) throws SQLException{
         String connQuery = "INSERT INTO transactions (transacId, propertyId, clientId, date) VALUES (?, ?, ?, ?)";
         //String updateProp = "UPDATE properties SET status='Sold' WHERE property_id=?";
-        try(Connection conn = DatabaseConnection.getConnection()){
+        try(Connection conn = DatabaseConnectionclient.getConnection()){
             
             //Set auto commit to false so that manual commit can be done
             conn.setAutoCommit(false);
