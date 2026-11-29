@@ -9,14 +9,20 @@ package gui;
  *
  * @author jobelle
  */
+import model.Property;
+import service.propertyServices;
+import ds.PropertyBST;
 
 import java.awt.Color;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.LinkedList;
+import java.util.List;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableModel;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 /**
  *
  * @author jobelle
@@ -24,8 +30,8 @@ import javax.swing.table.TableModel;
 public class propertiesGUI extends JPanel implements ActionListener{
     
    
-   // JTextField;
-   private JButton btnAdd, btnUpdate, btnDelete, btnSearch;
+   // UI components
+   private JButton btnAdd, btnUpdate, btnDelete, btnSearch, btnSort;
    private JLabel panLabel, propertyDetail, propertyID, Location, Price, Status, PropertyReg, searchBy;
    private JPanel panelLeft, panRight;
    private JTextField txtID, txtloc, txtprice, txtSearch;
@@ -34,6 +40,7 @@ public class propertiesGUI extends JPanel implements ActionListener{
    private DefaultTableModel tmodel;
    private JScrollPane scrollpane;
    private LinkedList <Object> lkdlist;
+   private propertyServices propServ;
    private String[] column= {"Property ID","Location","Price","Status"};
    
        
@@ -45,6 +52,7 @@ public class propertiesGUI extends JPanel implements ActionListener{
         setSize(1000, 600);
         setLayout(null);
         
+        this.propServ = new propertyServices();
         tmodel = new DefaultTableModel(column, 0);
         lkdlist = new LinkedList();
         
@@ -116,13 +124,13 @@ public class propertiesGUI extends JPanel implements ActionListener{
         PropertyReg.setBounds(5, 5, 100, 50);
         panRight.add(PropertyReg);
         
-        searchBy = new JLabel("Search By:");
+        /*searchBy = new JLabel("Search By:");
         searchBy.setBounds(5, 30, 100, 50);
-        panRight.add(searchBy);
+        panRight.add(searchBy);*/
         
-        cbSearchBy = new JComboBox<>();
-        cbSearchBy.setBounds(70, 45, 100, 20);
-        panRight.add(cbSearchBy);
+        btnSort = new JButton("Sort");
+        btnSort.setBounds(70, 45, 100, 20);
+        panRight.add(btnSort);
         
         txtSearch = new JTextField();
         txtSearch.setBounds(180, 45, 150, 20);
@@ -141,59 +149,158 @@ public class propertiesGUI extends JPanel implements ActionListener{
         scrollpane.setBounds(10, 70, 540, 420);
         panRight.add(scrollpane);
         
+        regTable.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                int row = regTable.getSelectedRow();
+                if (row != -1) {
+                    txtID.setText(tmodel.getValueAt(row, 0).toString());
+                    
+                    txtloc.setText(tmodel.getValueAt(row, 1).toString());
+                    txtprice.setText(tmodel.getValueAt(row, 2).toString());
+                    cbStatus.setSelectedItem(tmodel.getValueAt(row, 3).toString());
+                }
+            }
+        });
+
+   
         btnAdd.addActionListener(this);
         btnDelete.addActionListener(this);
         btnUpdate.addActionListener(this);
+        btnSearch.addActionListener(this);
+        btnSort.addActionListener(this);
 
+        
+        loadDataTable();
     }
 
     @Override
     public void actionPerformed(ActionEvent e) {
        if (e.getSource()== btnAdd){
-           String propertyID = txtID.getText().trim();
-           String Location = txtloc.getText().trim();
-           String Price = txtprice.getText().trim();
-           String Status = cbStatus.getSelectedItem().toString();
-           if (propertyID.isEmpty()||Location.isEmpty()||Price.isEmpty()){
-               JOptionPane.showMessageDialog(this, "Please Fill Property Details", "Error", JOptionPane.ERROR_MESSAGE);
-           }else{
-               tmodel.addRow(new Object[]{propertyID,Location,Price,Status});
+           try {
+                if (propertyID.getText().trim().isEmpty() || Location.getText().trim().isEmpty()) {
+                    JOptionPane.showMessageDialog(this, "Please fill required fields.");
+                    return;
+                }
+                Property p = new Property(
+                    txtID.getText().trim(),
+                    txtloc.getText().trim(),
+                    Double.parseDouble(txtprice.getText().trim()),
+                    cbStatus.getSelectedItem().toString()
+                );
+                
+                
+                tmodel.addRow(new Object[]{
+                    txtID.getText().trim(),
+                    txtloc.getText().trim(),
+                    txtprice.getText().trim(),
+                    cbStatus.getSelectedItem().toString()
+                });
+                
                 txtID.setText("");
                 txtloc.setText("");
                 txtprice.setText("");
                 cbStatus.setSelectedIndex(0);
-           }
-           
+                
+                propServ.addProperty(p);
+                JOptionPane.showMessageDialog(this, "Property added successfully!");
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+            }
        }
+
        else if (e.getSource()==btnDelete){
            int selectedRow = regTable.getSelectedRow();
            if(selectedRow==-1){
                JOptionPane.showMessageDialog(this, "Please Select A Property To Delete", "Error", JOptionPane.ERROR_MESSAGE);
-           }else{
-               tmodel.removeRow(selectedRow);
+               return;
+           }try{
+              String p = tmodel.getValueAt(selectedRow, 0).toString();
+              propServ.deleteProperty(p);
+              tmodel.removeRow(selectedRow);
+                txtID.setText("");
+                txtloc.setText("");
+                txtprice.setText("");
+                cbStatus.setSelectedIndex(0);
+               JOptionPane.showMessageDialog(this, "Property deleted.");
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
            }
        }
        else if(e.getSource()==btnUpdate){
            int selectedRow = regTable.getSelectedRow();
            if(selectedRow==-1){
                JOptionPane.showMessageDialog(this, "Please Select A Property To Update", "Error", JOptionPane.ERROR_MESSAGE);
+               return;
            }
-           String propertyID = txtID.getText().trim();
-           String Location = txtloc.getText().trim();
-           String Price = txtprice.getText().trim();
-           String Status = cbStatus.getSelectedItem().toString();
-           if (propertyID.isEmpty()||Location.isEmpty()||Price.isEmpty()){
+           try{
+           if (txtID.getText().trim().isEmpty() || txtloc.getText().trim().isEmpty() || txtprice.getText().trim().isEmpty()) {
                JOptionPane.showMessageDialog(this, "Please Fill All Property Details FIrst", "Error", JOptionPane.ERROR_MESSAGE);
+               return;
        }
-        tmodel.setValueAt(propertyID, selectedRow, 0);
-        tmodel.setValueAt(Location, selectedRow, 1);
-        tmodel.setValueAt(Price, selectedRow, 2);
-        tmodel.setValueAt(Status, selectedRow, 3);
-        txtID.setText("");
+            Property p = new Property(
+                    txtID.getText().trim(),
+                    txtloc.getText().trim(),
+                    Double.parseDouble(txtprice.getText().trim()),
+                    cbStatus.getSelectedItem().toString()
+                );
+            propServ.updateProperty(p);
+        tmodel.setValueAt(txtID.getText().trim(), selectedRow, 0);
+        tmodel.setValueAt(txtloc.getText().trim(), selectedRow, 1);
+        tmodel.setValueAt(txtprice.getText().trim(), selectedRow, 2);
+        tmodel.setValueAt(cbStatus.getSelectedItem().toString(), selectedRow, 3);
+        
+                txtID.setText("");
                 txtloc.setText("");
                 txtprice.setText("");
                 cbStatus.setSelectedIndex(0);
-       }
+                
+           
+        JOptionPane.showMessageDialog(this, "Property updated successfully!");
+  
+                } catch (NumberFormatException ex) {
+        JOptionPane.showMessageDialog(this, "Error: Price must be a valid number.", "Error", JOptionPane.ERROR_MESSAGE);
+                } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+
+                }
+       } 
+        else if (e.getSource() == btnSort) {
+            try {
+                List<Property> list = propServ.getAllProperties();
+                PropertyBST bst = new PropertyBST();
+                for (Property p : list) bst.insert(p);
+                List<Property> sorted = bst.inOrderTraversal();
+                tmodel.setRowCount(0);
+                for (Property p : sorted) {
+                    tmodel.addRow(new Object[]{p.getPropertyId(), p.getLocation(), p.getPrice(), p.getStatus()});
+                }
+                JOptionPane.showMessageDialog(this, "Properties sorted via Binary Search Tree (BST) by price!");
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Error sorting: " + ex.getMessage());
+            }
+    }
+    }
+    public void loadDataTable(){
+        tmodel.setRowCount(0);
+     
+        try{
+            List<Property> propertyList = propServ.getAllProperties();
+            for(Property p : propertyList){
+             tmodel.addRow(new Object[]{p.getPropertyId(), p.getLocation(), p.getPrice(), p.getStatus()});   
+            }
+
+        }catch(Exception ex){
+            JOptionPane.showMessageDialog(this, "Error occured in processing transaction. Please try again. "+ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        }
     }
     
 }
+            
+                
+    
+    
+
+
+
+                
