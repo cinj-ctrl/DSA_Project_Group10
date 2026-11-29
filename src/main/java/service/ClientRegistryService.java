@@ -31,7 +31,7 @@ public class ClientRegistryService {
         return list;
     }
 
-    public void addClient(Client c) throws SQLException {
+    public void addclient(Client c) throws SQLException {
         String query = "INSERT INTO clients (client_id, name, contact_info, budget) VALUES (?, ?, ?, ?)";
         try (Connection conn = DatabaseConnectionclient.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(query)) {
@@ -43,7 +43,7 @@ public class ClientRegistryService {
         }
     }
 
-    public void updateClient(Client c) throws SQLException {
+    public void updateclient(Client c) throws SQLException {
         String query = "UPDATE clients SET name = ?, contact_info = ?, budget = ? WHERE client_id = ?";
         try (Connection conn = DatabaseConnectionclient.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(query)) {
@@ -55,7 +55,7 @@ public class ClientRegistryService {
         }
     }
 
-    public void deleteClient(String clientId) throws SQLException {
+    public void deleteclient(String clientId) throws SQLException {
         String query = "DELETE FROM clients WHERE client_id = ?";
         try (Connection conn = DatabaseConnectionclient.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(query)) {
