@@ -23,7 +23,7 @@ public class transactionService {
         
         try(Connection conn = DatabaseConnection.getConnection(); Statement stmnt = conn.createStatement(); ResultSet rs = stmnt.executeQuery(query)){
             while(rs.next()){
-                list.add(new Transaction(rs.getString("transacId"),rs.getString("clientId"),rs.getString("propertyId"),rs.getString("date")));
+                list.add(new Transaction(rs.getString("transacId"),rs.getString("propertyId"),rs.getString("clientId"),rs.getString("date")));
             }
         }
 
@@ -61,6 +61,19 @@ public class transactionService {
                 throw sqlEx;
             }
         }
+    }
+            public String getClientIdByPropertyId(String propertyId) throws SQLException {
+            String query = "SELECT clientId FROM transactions WHERE propertyId = ? LIMIT 1";
+            try (Connection conn = DatabaseConnection.getConnection();
+                PreparedStatement pstmt = conn.prepareStatement(query)) {
+                    pstmt.setString(1, propertyId);
+                    try (ResultSet rs = pstmt.executeQuery()) {
+                    if (rs.next()) {
+                    return rs.getString("clientId");
+                }
+            }
+        }
+        return null;
     }
 }
 

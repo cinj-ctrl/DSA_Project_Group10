@@ -5,11 +5,12 @@
 package model;
 
 
-public class Client {
+    public class Client {
     private String clientId;
     private String name;
     private String contactInfo;
     private int propertiesowned;
+//    public String getClientId;
         
     //CONSTRUCTOR
     public Client(String clientId, String name, String contactInfo, int propertiesowned ){

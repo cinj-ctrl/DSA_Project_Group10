@@ -63,4 +63,30 @@ public class ClientRegistryService {
             pstmt.executeUpdate();
         }
     }
+    
+    public void incrementPropertiesOwned(String clientId) throws SQLException {
+        String query = "UPDATE clients SET propertiesowned = propertiesowned + 1 WHERE clientid = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+            PreparedStatement pstmt = conn.prepareStatement(query)) {
+            pstmt.setString(1, clientId);
+            int rowsAffected = pstmt.executeUpdate();
+            if (rowsAffected == 0) {
+                throw new SQLException("No client found with ID: " + clientId);
+            }
+        }
+    }
+    
+    public String getClientNameById(String clientId) throws SQLException {
+        String query = "SELECT name FROM clients WHERE clientid = ? LIMIT 1";
+        try (Connection conn = DatabaseConnection.getConnection();
+            PreparedStatement pstmt = conn.prepareStatement(query)) {
+            pstmt.setString(1, clientId);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getString("name");
+                }
+            }
+        }
+        return null;
+    }
 }

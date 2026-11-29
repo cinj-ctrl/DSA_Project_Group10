@@ -11,6 +11,8 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import model.Property;
 import service.propertyServices;
+import service.transactionService;
+import service.ClientRegistryService;
 
 
 public class ReportControls extends JPanel implements ActionListener{
@@ -25,12 +27,16 @@ public class ReportControls extends JPanel implements ActionListener{
     private JScrollPane scrollPane;
     private LinkedList<Object> linkedlist;
     private propertyServices properties;
+    private transactionService transacService;
+    private ClientRegistryService clientservice;
     
     
     public ReportControls(){
         setLayout(null);
         setBackground(Color.white);
         this.properties = new propertyServices();
+        this.transacService = new transactionService();
+        this.clientservice = new ClientRegistryService();
         
         linkedlist = new LinkedList<>();
         
@@ -80,7 +86,7 @@ public class ReportControls extends JPanel implements ActionListener{
 //        scrollPane.setBounds(10, 25, 930, 360);
 //        pnlSummary.add(scrollPane);
         
-        String[] columns = {"Property ID", "Location", "Price ($)", "Status"};
+        String[] columns = {"Property ID", "Location", "Price ($)", "Status", "Buyer / Client ID"};
         tableModel = new DefaultTableModel(columns, 0);
         table = new JTable(tableModel);
         scrollPane = new JScrollPane(table);
@@ -91,6 +97,26 @@ public class ReportControls extends JPanel implements ActionListener{
         loadReportData();
         
     }
+    
+    private String resolveBuyerLabel(Property p) {
+    if ("Available".equalsIgnoreCase(p.getStatus())) {
+        return "Property not sold";
+    }
+    try {
+        String clientId = transacService.getClientIdByPropertyId(p.getPropertyId());
+        if (clientId != null && !clientId.trim().isEmpty()) {
+            String cleanId = clientId.trim();
+            String clientName = clientservice.getClientNameById(cleanId);
+            if (clientName != null && !clientName.trim().isEmpty()) {
+                return cleanId + " - " + clientName.trim();
+            }
+            return cleanId;
+        }
+    } catch (Exception ex) {
+        System.err.println("Error resolving buyer for " + p.getPropertyId() + ": " + ex.getMessage());
+    }
+    return "Property not sold";
+}
     
     
 
@@ -132,7 +158,8 @@ public class ReportControls extends JPanel implements ActionListener{
                 p.getPropertyId(),
                 p.getLocation(),
                 p.getPrice(),
-                p.getStatus()
+                p.getStatus(),
+                resolveBuyerLabel(p)
             });
             totalValuation += p.getPrice();
             if ("Available".equalsIgnoreCase(p.getStatus())) {
@@ -155,7 +182,8 @@ public class ReportControls extends JPanel implements ActionListener{
                     p.getPropertyId(),
                     p.getLocation(),
                     p.getPrice(),
-                    p.getStatus()
+                    p.getStatus(),
+                    resolveBuyerLabel(p)
                 });
                 totalValuation += p.getPrice();
                 if ("Available".equalsIgnoreCase(p.getStatus())) {

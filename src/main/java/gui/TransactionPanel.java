@@ -13,10 +13,15 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.time.LocalDate;
 import java.util.List;
+import model.Client;
 import model.Property;
 import model.Transaction;
+import service.ClientRegistryService;
 import service.propertyServices;
 import service.transactionService;
+import gui.propertiesGUI;
+import gui.ReportControls;
+import gui.ClientGUI;
 
 /**
  *
@@ -40,9 +45,14 @@ public class TransactionPanel extends JPanel implements ActionListener{
     private LinkedList<Object> linkedlist;
     private transactionService transacService;
     private propertyServices propService;
+    private ClientRegistryService clientservice;
+    
+    private propertiesGUI propGui;
+    private ReportControls reportControls;
+    private ClientGUI clientGui;
     
     //Name for table column
-    private String[] columnNames= {"Transaction ID","Property ID","Client ID","Date"};
+    private String[] columnNames= {"Transaction ID","Property ID","Client ID - Name","Date"};
     
     public TransactionPanel() {
         
@@ -52,6 +62,7 @@ public class TransactionPanel extends JPanel implements ActionListener{
         
         this.transacService = new transactionService();
         this.propService = new propertyServices();
+        this.clientservice = new ClientRegistryService();
         
         //Table model to be displayed to user via scrollPane
         tableModel = new DefaultTableModel(columnNames,0);
@@ -154,6 +165,15 @@ public class TransactionPanel extends JPanel implements ActionListener{
         loadDataTable();
         
     }
+    
+    public void setPropertiesGUI(propertiesGUI propGui) {
+    this.propGui = propGui;}
+    
+    public void setReportControls(ReportControls reportControls) {
+        this.reportControls = reportControls;}
+    
+    public void setClientGUI(ClientGUI clientGui) {
+        this.clientGui = clientGui;}
 
     @Override
     public void actionPerformed(ActionEvent e) {
@@ -164,9 +184,13 @@ public class TransactionPanel extends JPanel implements ActionListener{
             
             
             String transacID = txfTransacID.getText().trim();
-            String propertyID = cmbPropertyId.getSelectedItem().toString();
-            String clientID = cmbClientId.getSelectedItem().toString();
+            String selectedProperty = cmbPropertyId.getSelectedItem().toString();
+            String propertyID = selectedProperty.split(" - ")[0].trim();
+            String selectedClient = cmbClientId.getSelectedItem().toString();
+            String clientID = selectedClient.split(" - ")[0].trim();
             String date = LocalDate.now().toString();
+
+               
             
             //If all the text fields have text then do this:
             if (!transacID.isEmpty() && !propertyID.isEmpty() && !clientID.isEmpty() && !date.isEmpty()){
@@ -204,12 +228,12 @@ public class TransactionPanel extends JPanel implements ActionListener{
             }
             
             //USE WHEN CLIENT AND PROPERTY IS SET UP
-            /*
-            List<Client> clients = clientService.getAllClients();
-            for(Client c : clients){
-                cmbClientId.addItem(c.getClientId);
+            
+            List<Client> client = clientservice.getAllClients();
+            for(Client c : client){
+                cmbClientId.addItem(c.getClientId()+ " - " + c.getName());
             }
-            */
+            
             
             
             List<Property> properties = propService.getAllProperties();
@@ -231,20 +255,39 @@ public class TransactionPanel extends JPanel implements ActionListener{
                 
                 Transaction transacObj = new Transaction(transac, property, client, date);
                 transacService.addTransaction(transacObj);
-
+                propService.markPropertyAsSold(property);
+                loadDataTable();
+                clientservice.incrementPropertiesOwned(client);
+                
                 //Gets string from text fields and adds them to row object
                 Object[] row = {transac, property, client, date};
                 
                 //Adds data to DefaultTableModel to be displayed in frontend
-                tableModel.addRow(row);
+//                tableModel.addRow(row);
                 
                 //Adds data to LinkedList to be stores in backend
                 linkedlist.add(Arrays.toString(row));
-                
-                //Clears textFields and sets selected index for combo boxes to zero
-                txfTransacID.setText("");
+
+            if (propGui != null) {propGui.loadDataTable();}
+            
+            if (reportControls != null) {reportControls.loadReportData();}
+            
+            if (clientGui != null) {clientGui.loadClients();}
+
+            txfTransacID.setText("");
+            if (cmbClientId.getItemCount() > 0) {
                 cmbClientId.setSelectedIndex(0);
+            }
+            if (cmbPropertyId.getItemCount() > 0) {
                 cmbPropertyId.setSelectedIndex(0);
+            }
+
+                
+//                
+//                //Clears textFields and sets selected index for combo boxes to zero
+//                txfTransacID.setText("");
+//                cmbClientId.setSelectedIndex(0);
+//                cmbPropertyId.setSelectedIndex(0);
                 
                 
                 //Check linked list value FOR DEBUGGING

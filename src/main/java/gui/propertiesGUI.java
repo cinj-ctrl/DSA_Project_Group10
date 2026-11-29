@@ -53,7 +53,14 @@ public class propertiesGUI extends JPanel implements ActionListener{
         setLayout(null);
         
         this.propServ = new propertyServices();
-        tmodel = new DefaultTableModel(column, 0);
+        
+        tmodel = new DefaultTableModel(column, 0){
+        @Override
+        public boolean isCellEditable(int row, int column) {
+            return false;
+        }
+    };
+        
         lkdlist = new LinkedList();
         
         panelLeft = new JPanel();
@@ -152,10 +159,10 @@ public class propertiesGUI extends JPanel implements ActionListener{
         regTable.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
+                
                 int row = regTable.getSelectedRow();
                 if (row != -1) {
                     txtID.setText(tmodel.getValueAt(row, 0).toString());
-                    
                     txtloc.setText(tmodel.getValueAt(row, 1).toString());
                     txtprice.setText(tmodel.getValueAt(row, 2).toString());
                     cbStatus.setSelectedItem(tmodel.getValueAt(row, 3).toString());

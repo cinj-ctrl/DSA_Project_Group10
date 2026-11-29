@@ -6,7 +6,7 @@ package gui;
 
 import gui.propertiesGUI;
 import gui.ReportControls;
-import gui.Client;
+import gui.ClientGUI;
 import gui.TransactionPanel;
 import java.awt.Color;
 import java.awt.event.ActionEvent;
@@ -28,10 +28,14 @@ public class MainFrame extends JFrame implements ActionListener{
     private JPanel pnlHeader;
     private JPanel defPanel;
     
+    private propertiesGUI propGui;
+    private ReportControls reportControls;
+    private ClientGUI clientgui;
+    
     propertiesGUI properties = new propertiesGUI();
     TransactionPanel transactionPanel = new TransactionPanel();
     ReportControls rcontrols = new ReportControls();
-    Client client = new Client();
+    ClientGUI client = new ClientGUI();
     
             
     public MainFrame() {
@@ -82,10 +86,29 @@ public class MainFrame extends JFrame implements ActionListener{
 //        add(transactionPanel);
 //        add(rcontrols);
 //        add(client);
+
+    transactionPanel.setPropertiesGUI(properties);
+    transactionPanel.setReportControls(rcontrols);
+    transactionPanel.setClientGUI(client);
         
         defPanel = properties;
         add(defPanel);
     }
+    
+    
+    
+    public void setPropertiesGUI(propertiesGUI propGui) {
+    this.propGui = propGui;
+    }
+
+    public void setReportControls(ReportControls reportControls) {
+    this.reportControls = reportControls;
+    }
+    
+    public void setclientgui(ClientGUI clientgui) {
+    this.clientgui = clientgui;
+    }
+    
 
     @Override
     public void actionPerformed(ActionEvent e) {
@@ -93,13 +116,21 @@ public class MainFrame extends JFrame implements ActionListener{
         
         if (e.getSource() == btnProperties) {
             defPanel = properties;
-        } else if (e.getSource() == btnTransaction) {
+            properties.loadDataTable();
+            rcontrols.loadReportData();
+      } else if (e.getSource() == btnTransaction) {
             defPanel = transactionPanel;
-        } else if (e.getSource() == btnClient) {
+            transactionPanel.loadDataTable();
+            rcontrols.loadReportData();
+      } else if (e.getSource() == btnClient) {
             defPanel = client;
-        } else if (e.getSource() == btnReports) {
+            client.loadClients();
+            rcontrols.loadReportData();
+      } else if (e.getSource() == btnReports) {
             defPanel = rcontrols;
-        }
+            rcontrols.loadReportData();
+    
+    }
         
         add(defPanel); 
         revalidate();      
