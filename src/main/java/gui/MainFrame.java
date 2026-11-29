@@ -6,9 +6,8 @@ package gui;
 
 import gui.propertiesGUI;
 import gui.ReportControls;
+import gui.Client;
 import gui.TransactionPanel;
-import gui.TransactionPanel;
-import gui.propertiesGUI;
 import java.awt.Color;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;

@@ -241,7 +241,7 @@ public class Client extends JPanel implements ActionListener {
                     c.getClientId(),
                     c.getName(),
                     c.getContactInfo(),
-                    c.getBudget()
+                    c.getpropertiesowned()
                 });
             }
 
@@ -291,8 +291,8 @@ public class Client extends JPanel implements ActionListener {
             }
 
             try {
-                double budget = Double.parseDouble(properties);
-                model.Client c = new model.Client(id, name, contact, budget);
+                int propertiesowned = Int.parseInt(properties);
+                model.Client c = new model.Client(id, name, contact, propertiesowned);
                 clientService.addClient(c);
 
                 loadClients();
@@ -302,7 +302,7 @@ public class Client extends JPanel implements ActionListener {
             } catch (NumberFormatException ex) {
                 JOptionPane.showMessageDialog(
                     this,
-                    "Please enter a valid number for Properties Owned / Budget.",
+                    "Please enter a valid number for Properties Owned .",
                     "Input Error",
                     JOptionPane.WARNING_MESSAGE
                 );
