@@ -4,7 +4,7 @@
  */
 package service;
 
-import database.DatabaseConnectionclient;
+import database.DatabaseConnection;
 import java.util.List;
 import model.Transaction;
 import java.sql.*;
@@ -21,9 +21,9 @@ public class transactionService {
         List<Transaction> list = new ArrayList<>();
         String query = "SELECT * FROM transactions";
         
-        try(Connection conn = DatabaseConnectionclient.getConnection(); Statement stmnt = conn.createStatement(); ResultSet rs = stmnt.executeQuery(query)){
+        try(Connection conn = DatabaseConnection.getConnection(); Statement stmnt = conn.createStatement(); ResultSet rs = stmnt.executeQuery(query)){
             while(rs.next()){
-                list.add(new Transaction(rs.getString("transacId"),rs.getString("clientId"),rs.getString("propertyId"),rs.getString("date")));
+                list.add(new Transaction(rs.getString("transacId"),rs.getString("propertyId"),rs.getString("clientId"),rs.getString("date")));
             }
         }
 
@@ -34,7 +34,7 @@ public class transactionService {
     public void addTransaction(Transaction transac) throws SQLException{
         String connQuery = "INSERT INTO transactions (transacId, propertyId, clientId, date) VALUES (?, ?, ?, ?)";
         //String updateProp = "UPDATE properties SET status='Sold' WHERE property_id=?";
-        try(Connection conn = DatabaseConnectionclient.getConnection()){
+        try(Connection conn = DatabaseConnection.getConnection()){
             
             //Set auto commit to false so that manual commit can be done
             conn.setAutoCommit(false);
@@ -61,6 +61,19 @@ public class transactionService {
                 throw sqlEx;
             }
         }
+    }
+            public String getClientIdByPropertyId(String propertyId) throws SQLException {
+            String query = "SELECT clientId FROM transactions WHERE propertyId = ? LIMIT 1";
+            try (Connection conn = DatabaseConnection.getConnection();
+                PreparedStatement pstmt = conn.prepareStatement(query)) {
+                    pstmt.setString(1, propertyId);
+                    try (ResultSet rs = pstmt.executeQuery()) {
+                    if (rs.next()) {
+                    return rs.getString("clientId");
+                }
+            }
+        }
+        return null;
     }
 }
 

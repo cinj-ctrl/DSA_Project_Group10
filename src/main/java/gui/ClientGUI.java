@@ -3,7 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package gui;
-
+import model.Client;
 import java.awt.Color;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -16,7 +16,7 @@ import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
 import service.ClientRegistryService;
 
-public class Client extends JPanel implements ActionListener {
+public class ClientGUI extends JPanel implements ActionListener {
 
     private JPanel pnlClientForm, pnlClientTable;
     private JLabel lblClientTitle, lblClientID, lblClientName;
@@ -43,7 +43,7 @@ public class Client extends JPanel implements ActionListener {
         "Client ID", "Name", "Contact Info", "Properties Owned"
     };
 
-    public Client() {
+    public ClientGUI() {
         setSize(1000, 600);
         setLayout(null);
 
@@ -198,7 +198,7 @@ public class Client extends JPanel implements ActionListener {
                     txfClientName.setText(getCellString(modelRow, 1));
                     txfContactInfo.setText(getCellString(modelRow, 2));
                     txfPropertiesOwned.setText(getCellString(modelRow, 3));
-                    txfClientID.setEditable(false);
+                    txfClientID.setEditable(true);
                 }
             }
         });
@@ -230,7 +230,7 @@ public class Client extends JPanel implements ActionListener {
     }
 
     // LOAD CLIENTS
-    private void loadClients() {
+    public void loadClients() {
         isUpdatingTable = true;
         try {
             tblClientRecords.clearSelection();
@@ -241,7 +241,7 @@ public class Client extends JPanel implements ActionListener {
                     c.getClientId(),
                     c.getName(),
                     c.getContactInfo(),
-                    c.getBudget()
+                    c.getpropertiesowned()
                 });
             }
 
@@ -291,8 +291,8 @@ public class Client extends JPanel implements ActionListener {
             }
 
             try {
-                double budget = Double.parseDouble(properties);
-                model.Client c = new model.Client(id, name, contact, budget);
+              int prop = Integer.parseInt(properties);
+                model.Client c = new model.Client(id, name, contact, prop);
                 clientService.addClient(c);
 
                 loadClients();
@@ -302,7 +302,7 @@ public class Client extends JPanel implements ActionListener {
             } catch (NumberFormatException ex) {
                 JOptionPane.showMessageDialog(
                     this,
-                    "Please enter a valid number for Properties Owned / Budget.",
+                    "Please enter a valid number for Properties Owned .",
                     "Input Error",
                     JOptionPane.WARNING_MESSAGE
                 );
@@ -335,8 +335,8 @@ public class Client extends JPanel implements ActionListener {
             }
 
             try {
-                double budget = Double.parseDouble(properties);
-                model.Client c = new model.Client(id, name, contact, budget);
+                int prop = Integer.parseInt(properties);
+                model.Client c = new model.Client(id, name, contact, prop);
                 clientService.updateClient(c);
 
                 loadClients();
