@@ -66,4 +66,17 @@ public class propertyServices {
             pstmt.executeUpdate();
         }
     }
+     public void markPropertyAsSold(String propertyId) throws SQLException {
+        String query = "UPDATE properties SET status=? WHERE propertyId=?";
+        try (Connection conn = DatabaseConnection.getConnection();
+            PreparedStatement pstmt = conn.prepareStatement(query)) {
+           pstmt.setString(1, "Sold");
+           pstmt.setString(2, propertyId);
+           int rowsAffected = pstmt.executeUpdate();
+           if (rowsAffected == 0) {
+                throw new SQLException("No property found with ID: " + propertyId);
+            }
+        }
+    }   
 }
+

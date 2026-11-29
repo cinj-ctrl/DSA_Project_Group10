@@ -5,18 +5,19 @@
 package model;
 
 
-public class Client {
+    public class Client {
     private String clientId;
     private String name;
     private String contactInfo;
-    private double budget;
+    private int propertiesowned;
+//    public String getClientId;
         
     //CONSTRUCTOR
-    public Client(String clientId, String name, String contactInfo, double budget ){
+    public Client(String clientId, String name, String contactInfo, int propertiesowned ){
         this.clientId = clientId;
         this.name = name;
         this.contactInfo = contactInfo;
-        this.budget = budget;  
+        this.propertiesowned = propertiesowned;  
     }
     
     //GETTERS AND SETTERS
@@ -29,7 +30,7 @@ public class Client {
     public String getContactInfo() { return contactInfo; }
     public void setContactInfo(String contactInfo) { this.contactInfo = contactInfo; }
 
-    public double getBudget() { return budget; }
-    public void setBudget(double budget) { this.budget = budget; }
+    public double getpropertiesowned() { return propertiesowned; }
+    public void setpropertiesowned(int propertiesowned) { this.propertiesowned = propertiesowned; }
 }
 
