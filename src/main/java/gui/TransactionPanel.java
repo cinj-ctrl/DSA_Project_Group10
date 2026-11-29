@@ -22,6 +22,7 @@ import service.transactionService;
 import gui.propertiesGUI;
 import gui.ReportControls;
 import gui.ClientGUI;
+import ds.ClientHashTable;
 
 /**
  *
@@ -50,6 +51,7 @@ public class TransactionPanel extends JPanel implements ActionListener{
     private propertiesGUI propGui;
     private ReportControls reportControls;
     private ClientGUI clientGui;
+    private ClientHashTable clientHashTable;
     
     //Name for table column
     private String[] columnNames= {"Transaction ID","Property ID","Client ID - Name","Date"};
@@ -63,6 +65,7 @@ public class TransactionPanel extends JPanel implements ActionListener{
         this.transacService = new transactionService();
         this.propService = new propertyServices();
         this.clientservice = new ClientRegistryService();
+        this.clientHashTable = new ClientHashTable();
         
         //Table model to be displayed to user via scrollPane
         tableModel = new DefaultTableModel(columnNames,0);
@@ -221,18 +224,30 @@ public class TransactionPanel extends JPanel implements ActionListener{
         cmbClientId.removeAllItems();
         cmbPropertyId.removeAllItems();
         
-        try{
-            List<Transaction> transacList = transacService.getAllTransactions();
-            for(Transaction t : transacList){
-                tableModel.addRow(new Object[]{t.getTransactionId(),t.getPropertyId(),t.getClientId(),t.getDate()});
-            }
-            
-            //USE WHEN CLIENT AND PROPERTY IS SET UP
-            
-            List<Client> client = clientservice.getAllClients();
-            for(Client c : client){
-                cmbClientId.addItem(c.getClientId()+ " - " + c.getName());
-            }
+        try {
+        clientHashTable = new ClientHashTable();
+        List<Client> client = clientservice.getAllClients();
+        for (Client c : client) {
+            clientHashTable.put(c);
+            cmbClientId.addItem(c.getClientId() + " - " + c.getName());
+        }
+
+        List<Transaction> transacList = transacService.getAllTransactions();
+        for (Transaction t : transacList) {
+            String clientId = t.getClientId();
+            Client matchedClient = clientHashTable.get(clientId);
+            String clientName = (matchedClient != null && matchedClient.getName() != null)
+                    ? matchedClient.getName()
+                    : "Unknown Client";
+            String clientLabel = clientId + " - " + clientName;
+
+            tableModel.addRow(new Object[]{
+                t.getTransactionId(),
+                t.getPropertyId(),
+                clientLabel,
+                t.getDate()
+            });
+        }
             
             
             
