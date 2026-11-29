@@ -30,7 +30,7 @@ package model;
     public String getContactInfo() { return contactInfo; }
     public void setContactInfo(String contactInfo) { this.contactInfo = contactInfo; }
 
-    public double getpropertiesowned() { return propertiesowned; }
+    public int getpropertiesowned() { return propertiesowned; }
     public void setpropertiesowned(int propertiesowned) { this.propertiesowned = propertiesowned; }
 }
 

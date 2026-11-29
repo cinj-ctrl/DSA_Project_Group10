@@ -38,7 +38,7 @@ public class ClientRegistryService {
             pstmt.setString(1, c.getClientId());
             pstmt.setString(2, c.getName());
             pstmt.setString(3, c.getContactInfo());
-            pstmt.setDouble(4, c.getpropertiesowned());
+            pstmt.setInt(4, c.getpropertiesowned());
             pstmt.executeUpdate();
         }
     }
@@ -49,7 +49,7 @@ public class ClientRegistryService {
              PreparedStatement pstmt = conn.prepareStatement(query)) {
             pstmt.setString(1, c.getName());
             pstmt.setString(2, c.getContactInfo());
-            pstmt.setDouble(3, c.getpropertiesowned());
+            pstmt.setInt(3, c.getpropertiesowned());
             pstmt.setString(4, c.getClientId());
             pstmt.executeUpdate();
         }
