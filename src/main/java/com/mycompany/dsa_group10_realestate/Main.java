@@ -4,7 +4,7 @@
  */
 package com.mycompany.dsa_group10_realestate;
 
-import gui.MainFrame;
+import gui.LoginFrame;
 
 /**
  *
@@ -14,7 +14,7 @@ public class Main {
 
     
     public static void main(String[] args) {
-        MainFrame app = new MainFrame();
+        LoginFrame app = new LoginFrame();
         app.setVisible(true);
         
     }
