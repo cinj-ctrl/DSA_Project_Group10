@@ -4,6 +4,7 @@
  */
 package service;
 import database.DatabaseConnection;
+import ds.PropertyBinarySearch;
 import model.Property;
 import java.sql.*;
 import java.util.ArrayList;
@@ -66,4 +67,11 @@ public class propertyServices {
             pstmt.executeUpdate();
         }
     }
+     public List<Property> searchByLocation(String keyword) throws SQLException {
+    return PropertyBinarySearch.searchByLocation(getAllProperties(), keyword);      //reads all properties from the database
+}
+
+     public List<Property> searchByPrice(double price) throws SQLException {
+    return PropertyBinarySearch.searchByPrice(getAllProperties(), price);
+}
 }
