@@ -8,6 +8,7 @@ import gui.propertiesGUI;
 import gui.ReportControls;
 import gui.ClientGUI;
 import gui.TransactionPanel;
+import gui.GUITheme;
 import java.awt.Color;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -39,11 +40,15 @@ public class MainFrame extends JFrame implements ActionListener{
     
             
     public MainFrame() {
-        setTitle("Real state Management System");
+        setTitle("Real Estate Management System");
         setSize(1000, 600);
+        setLocationRelativeTo(null);
         setLayout(null);
+        setResizable(false);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
+        getContentPane().setBackground(GUITheme.BG_CANVAS);
         
+        //        GUI Theme
         
         
         pnlHeader = new JPanel();
@@ -51,10 +56,15 @@ public class MainFrame extends JFrame implements ActionListener{
         pnlHeader.setBackground(Color.gray);
         pnlHeader.setBounds(0, 0, 1000, 70);
         add(pnlHeader);
-        
+           
         hdrRealEstatePro = new JLabel("RealEstate Pro");
         hdrRealEstatePro.setBounds(10, 15, 200, 50);
         pnlHeader.add(hdrRealEstatePro);
+        
+        pnlHeader.setBackground(GUITheme.NAVY_PRIMARY);
+        hdrRealEstatePro.setForeground(Color.WHITE);
+        hdrRealEstatePro.setFont(GUITheme.FONT_BRAND);
+        hdrRealEstatePro.setBounds(20, 10, 260, 50);
         
         btnProperties = new JButton("Properties");
         btnProperties.setBounds(500, 15, 100, 40);
@@ -77,11 +87,16 @@ public class MainFrame extends JFrame implements ActionListener{
         rcontrols.setBounds(0, 70, 1000, 530);
         client.setBounds(0, 70, 1000, 530);
         
+        styleNavButton(btnProperties, true);
+        styleNavButton(btnTransaction, false);
+        styleNavButton(btnClient, false);
+        styleNavButton(btnReports, false);
+        
         btnProperties.addActionListener(this);
         btnTransaction.addActionListener(this);
         btnClient.addActionListener(this);
-        btnReports.addActionListener(this);
-        
+        btnReports.addActionListener(this);           
+
 //        add(properties);
 //        add(transactionPanel);
 //        add(rcontrols);
@@ -118,30 +133,59 @@ public class MainFrame extends JFrame implements ActionListener{
             defPanel = properties;
             properties.loadDataTable();
             rcontrols.loadReportData();
+            styleNavButton(btnProperties, true);
+            styleNavButton(btnTransaction, false);
+            styleNavButton(btnClient, false);
+            styleNavButton(btnReports, false);
       } else if (e.getSource() == btnTransaction) {
             defPanel = transactionPanel;
             transactionPanel.loadDataTable();
             rcontrols.loadReportData();
+            styleNavButton(btnTransaction, true);
+            styleNavButton(btnProperties, false);
+            styleNavButton(btnClient, false);
+            styleNavButton(btnReports, false);
       } else if (e.getSource() == btnClient) {
             defPanel = client;
             client.loadClients();
             rcontrols.loadReportData();
+            styleNavButton(btnClient, true);
+            styleNavButton(btnTransaction, false);
+            styleNavButton(btnProperties, false);
+            styleNavButton(btnReports, false);
       } else if (e.getSource() == btnReports) {
             defPanel = rcontrols;
             rcontrols.loadReportData();
+            styleNavButton(btnReports, true);
+            styleNavButton(btnTransaction, false);
+            styleNavButton(btnClient, false);
+            styleNavButton(btnProperties, false);
     
     }
         
         add(defPanel); 
         revalidate();      
         repaint();
+        
+        
     }
+    private void styleNavButton(JButton btn, boolean active) {
+        GUITheme.styleButton(btn, active ? GUITheme.ACCENT_BLUE : GUITheme.NAVY_ACTIVE);
+    }
+
+    private void setActiveNav(JButton activeBtn) {
+        styleNavButton(btnProperties, activeBtn == btnProperties);
+        styleNavButton(btnTransaction, activeBtn == btnTransaction);
+        styleNavButton(btnClient, activeBtn == btnClient);
+        styleNavButton(btnReports, activeBtn == btnReports);
+    }
+}
     
 //    public static void main(String[] args) {
 //        SwingUtilities.invokeLater(() -> {
 ////            new MainFrame().setVisible(true);
 //        });
-    }
+    
 
     
     

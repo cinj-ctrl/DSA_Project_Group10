@@ -74,7 +74,6 @@ public class propertyServices {
      public List<Property> searchByPrice(double price) throws SQLException {
     return PropertyBinarySearch.searchByPrice(getAllProperties(), price);
 }
-}
      public void markPropertyAsSold(String propertyId) throws SQLException {
         String query = "UPDATE properties SET status=? WHERE propertyId=?";
         try (Connection conn = DatabaseConnection.getConnection();
@@ -88,4 +87,6 @@ public class propertyServices {
         }
     }   
 }
+     
+
 

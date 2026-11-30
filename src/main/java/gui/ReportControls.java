@@ -10,6 +10,7 @@ import java.util.List;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import model.Property;
+import gui.GUITheme;
 import service.propertyServices;
 import service.transactionService;
 import service.ClientRegistryService;
@@ -94,6 +95,13 @@ public class ReportControls extends JPanel implements ActionListener{
         add(scrollPane);
         
         btnGenerateReport.addActionListener(this);
+        
+        setBackground(GUITheme.BG_CANVAS);
+        GUITheme.styleCardPanel(pnlControls);
+        GUITheme.styleComboBox(cbSorting);
+        GUITheme.styleButton(btnGenerateReport, GUITheme.NAVY_PRIMARY);
+        GUITheme.styleTable(table, scrollPane);
+        
         loadReportData();
         
     }
