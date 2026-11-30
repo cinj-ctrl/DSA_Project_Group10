@@ -22,6 +22,7 @@ import service.transactionService;
 import gui.propertiesGUI;
 import gui.ReportControls;
 import gui.ClientGUI;
+import gui.GUITheme;
 import ds.ClientHashTable;
 
 /**
@@ -164,6 +165,18 @@ public class TransactionPanel extends JPanel implements ActionListener{
         //Adds action listener to button
         btnLogTransac.addActionListener(this);
         btnRefreshPage.addActionListener(this);
+        
+        setBackground(GUITheme.BG_CANVAS);
+        GUITheme.styleCardPanel(pnlLogTransac);
+        GUITheme.styleCardPanel(pnlTransacHistory);
+
+        GUITheme.styleComboBox(cmbPropertyId);
+        GUITheme.styleComboBox(cmbClientId);
+
+        GUITheme.styleButton(btnLogTransac, GUITheme.NAVY_PRIMARY);
+        GUITheme.styleButton(btnRefreshPage, GUITheme.NAVY_PRIMARY);
+
+        GUITheme.styleTable(tblTransacHistory, scrollPane);
         
         loadDataTable();
         

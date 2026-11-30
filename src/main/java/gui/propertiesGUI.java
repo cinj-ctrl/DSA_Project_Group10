@@ -12,6 +12,7 @@ package gui;
 import model.Property;
 import service.propertyServices;
 import ds.PropertyBST;
+import gui.GUITheme;
 
 import java.awt.Color;
 import java.awt.event.ActionEvent;
@@ -153,7 +154,7 @@ public class propertiesGUI extends JPanel implements ActionListener{
         scrollpane = new JScrollPane(regTable);
         regTable.getTableHeader().setReorderingAllowed(false);
         regTable.getTableHeader().setResizingAllowed(false);
-        scrollpane.setBounds(10, 70, 540, 420);
+        scrollpane.setBounds(10, 70, 540, 400);
         panRight.add(scrollpane);
         
         regTable.addMouseListener(new MouseAdapter() {
@@ -176,6 +177,20 @@ public class propertiesGUI extends JPanel implements ActionListener{
         btnUpdate.addActionListener(this);
         btnSearch.addActionListener(this);
         btnSort.addActionListener(this);
+        
+        setBackground(GUITheme.BG_CANVAS);
+        GUITheme.styleCardPanel(panelLeft);
+        GUITheme.styleCardPanel(panRight);
+
+        GUITheme.styleComboBox(cbStatus);
+        
+        GUITheme.styleButton(btnAdd, GUITheme.NAVY_PRIMARY);
+        GUITheme.styleButton(btnUpdate, GUITheme.NAVY_PRIMARY);
+        GUITheme.styleButton(btnDelete, GUITheme.NAVY_PRIMARY);
+        GUITheme.styleButton(btnSort, GUITheme.NAVY_PRIMARY);
+        GUITheme.styleButton(btnSearch, GUITheme.NAVY_PRIMARY);
+
+        GUITheme.styleTable(regTable, scrollpane);
 
         
         loadDataTable();

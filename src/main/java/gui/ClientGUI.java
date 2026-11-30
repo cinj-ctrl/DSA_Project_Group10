@@ -4,6 +4,7 @@
  */
 package gui;
 import model.Client;
+import gui.GUITheme;
 import java.awt.Color;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -59,14 +60,14 @@ public class ClientGUI extends JPanel implements ActionListener {
         // LEFT PANEL
         pnlClientForm = new JPanel();
         pnlClientForm.setLayout(null);
-        pnlClientForm.setBounds(5, 60, 400, 480);
+        pnlClientForm.setBounds(5, 0, 400, 480);
         pnlClientForm.setBackground(Color.WHITE);
         add(pnlClientForm);
 
         // RIGHT PANEL
         pnlClientTable = new JPanel();
         pnlClientTable.setLayout(null);
-        pnlClientTable.setBounds(420, 60, 560, 480);
+        pnlClientTable.setBounds(420, 0, 560, 480);
         pnlClientTable.setBackground(Color.WHITE);
         add(pnlClientTable);
 
@@ -202,6 +203,19 @@ public class ClientGUI extends JPanel implements ActionListener {
                 }
             }
         });
+        
+        setBackground(GUITheme.BG_CANVAS);
+        GUITheme.styleCardPanel(pnlClientForm);
+        GUITheme.styleCardPanel(pnlClientTable);
+        
+        GUITheme.styleComboBox(cbSearchClient);
+
+        GUITheme.styleButton(btnAddClient, GUITheme.NAVY_PRIMARY);
+        GUITheme.styleButton(btnUpdateClient, GUITheme.NAVY_PRIMARY);
+        GUITheme.styleButton(btnDeleteClient, GUITheme.NAVY_PRIMARY);
+        GUITheme.styleButton(btnClearForm, GUITheme.NAVY_PRIMARY);
+
+        GUITheme.styleTable(tblClientRecords, scrollpane);
 
         loadClients();
     }
