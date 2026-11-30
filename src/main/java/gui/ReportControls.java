@@ -1,24 +1,20 @@
 package gui;
 
+import ds.PropertyQuickSort;
 import java.awt.Color;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.Comparator;
 import java.util.LinkedList;
 import java.util.List;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import model.Property;
 import service.propertyServices;
+import service.transactionService;
+import service.ClientRegistryService;
 
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 
-/**
- *
- * @author elizabeth mariano
- */
 public class ReportControls extends JPanel implements ActionListener{
     
     private JPanel pnlControls, pnlSummary;
@@ -31,12 +27,16 @@ public class ReportControls extends JPanel implements ActionListener{
     private JScrollPane scrollPane;
     private LinkedList<Object> linkedlist;
     private propertyServices properties;
+    private transactionService transacService;
+    private ClientRegistryService clientservice;
     
     
     public ReportControls(){
         setLayout(null);
         setBackground(Color.white);
         this.properties = new propertyServices();
+        this.transacService = new transactionService();
+        this.clientservice = new ClientRegistryService();
         
         linkedlist = new LinkedList<>();
         
@@ -51,10 +51,10 @@ public class ReportControls extends JPanel implements ActionListener{
         lblMetrics.setBounds(20, 25, 130, 30);
         pnlControls.add(lblMetrics);
         
-        statsLabel = new JLabel("Generating valuation statistics...");
-        statsLabel.setBounds(20, 360, 885, 30);
+        statsLabel = new JLabel("Generating Valuation Statistics...");
+        statsLabel.setBounds(20, 65, 885, 30);
         statsLabel.setFont(statsLabel.getFont().deriveFont(14f));
-        add(statsLabel);
+        pnlControls.add(statsLabel);
         
         String[] sortingOptions = {
             "Sort by Price (High to Low)",
@@ -86,17 +86,37 @@ public class ReportControls extends JPanel implements ActionListener{
 //        scrollPane.setBounds(10, 25, 930, 360);
 //        pnlSummary.add(scrollPane);
         
-        String[] columns = {"Property ID", "Location", "Price ($)", "Status"};
+        String[] columns = {"Property ID", "Location", "Price ($)", "Status", "Buyer / Client ID"};
         tableModel = new DefaultTableModel(columns, 0);
         table = new JTable(tableModel);
-        JScrollPane scrollPane = new JScrollPane(table);
-        scrollPane.setBounds(15, 115, 955, 400);
+        scrollPane = new JScrollPane(table);
+        scrollPane.setBounds(15, 140, 955, 280);
         add(scrollPane);
         
         btnGenerateReport.addActionListener(this);
         loadReportData();
         
     }
+    
+    private String resolveBuyerLabel(Property p) {
+    if ("Available".equalsIgnoreCase(p.getStatus())) {
+        return "Property not sold";
+    }
+    try {
+        String clientId = transacService.getClientIdByPropertyId(p.getPropertyId());
+        if (clientId != null && !clientId.trim().isEmpty()) {
+            String cleanId = clientId.trim();
+            String clientName = clientservice.getClientNameById(cleanId);
+            if (clientName != null && !clientName.trim().isEmpty()) {
+                return cleanId + " - " + clientName.trim();
+            }
+            return cleanId;
+        }
+    } catch (Exception ex) {
+        System.err.println("Error resolving buyer for " + p.getPropertyId() + ": " + ex.getMessage());
+    }
+    return "Property not sold";
+}
     
     
 
@@ -105,20 +125,24 @@ public class ReportControls extends JPanel implements ActionListener{
         
         try {
             List<Property> list = properties.getAllProperties();
-
-//            if (e.getSource() == priceAscButton) {
-//                PropertyQuickSort.sort(list, true);
-//                updateTableWithList(list);
-//                JOptionPane.showMessageDialog(this, "Report sorted by Price: Low to High.");
-//            } else if (e.getSource() == priceDescButton) {
-//                PropertyQuickSort.sort(list, false);
-//                updateTableWithList(list);
-//                JOptionPane.showMessageDialog(this, "Report sorted by Price: High to Low.");
-//            } else if (e.getSource() == locationSortButton) {
-//                list.sort(Comparator.comparing(Property::getLocation));
-//                updateTableWithList(list);
-//                JOptionPane.showMessageDialog(this, "Report sorted alphabetically by Location.");
-//            }
+            String selectedSorting = cbSorting.getSelectedItem().toString().trim();
+            
+            if (e.getSource() == btnGenerateReport){
+                if (selectedSorting.equalsIgnoreCase("Sort by Price (High to Low)")) {
+                PropertyQuickSort.sort(list, false);
+                updateTableWithList(list);
+                JOptionPane.showMessageDialog(this, "Report sorted by Price: Low to High.");
+            } else if (selectedSorting.equalsIgnoreCase("Sort by Price (Low to High)")) {
+                PropertyQuickSort.sort(list, true);
+                updateTableWithList(list);
+                JOptionPane.showMessageDialog(this, "Report sorted by Price: High to Low.");
+            } else if (selectedSorting.equalsIgnoreCase("Sort by Location (A-Z)")) {
+                list.sort(Comparator.comparing(Property::getLocation));
+                updateTableWithList(list);
+                JOptionPane.showMessageDialog(this, "Report sorted alphabetically by Location.");
+            }
+            }
+            
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, "Sorting error: " + ex.getMessage());
         }
@@ -134,7 +158,8 @@ public class ReportControls extends JPanel implements ActionListener{
                 p.getPropertyId(),
                 p.getLocation(),
                 p.getPrice(),
-                p.getStatus()
+                p.getStatus(),
+                resolveBuyerLabel(p)
             });
             totalValuation += p.getPrice();
             if ("Available".equalsIgnoreCase(p.getStatus())) {
@@ -157,7 +182,8 @@ public class ReportControls extends JPanel implements ActionListener{
                     p.getPropertyId(),
                     p.getLocation(),
                     p.getPrice(),
-                    p.getStatus()
+                    p.getStatus(),
+                    resolveBuyerLabel(p)
                 });
                 totalValuation += p.getPrice();
                 if ("Available".equalsIgnoreCase(p.getStatus())) {

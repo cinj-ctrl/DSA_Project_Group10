@@ -4,17 +4,33 @@
  */
 package model;
 
-/**
- *
- * @author GRRD
- */
-public class Client {
+
+    public class Client {
+    private String clientId;
+    private String name;
+    private String contactInfo;
+    private int propertiesowned;
+//    public String getClientId;
         
     //CONSTRUCTOR
-    public Client(){
-        
+    public Client(String clientId, String name, String contactInfo, int propertiesowned ){
+        this.clientId = clientId;
+        this.name = name;
+        this.contactInfo = contactInfo;
+        this.propertiesowned = propertiesowned;  
     }
     
     //GETTERS AND SETTERS
+    public String getClientId() { return clientId; }
+    public void setClientId(String clientId) { this.clientId = clientId; }
+
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+
+    public String getContactInfo() { return contactInfo; }
+    public void setContactInfo(String contactInfo) { this.contactInfo = contactInfo; }
+
+    public int getpropertiesowned() { return propertiesowned; }
+    public void setpropertiesowned(int propertiesowned) { this.propertiesowned = propertiesowned; }
 }
 
