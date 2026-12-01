@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 01, 2026 at 06:31 PM
+-- Generation Time: Dec 01, 2026 at 06:42 PM
 -- Server version: 10.11.16-MariaDB
 -- PHP Version: 8.3.36
 
@@ -78,8 +78,7 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`username`, `password`) VALUES
-('admin1', 'password123'),
-('SirEd', 'SirEdPogi');
+('admin1', 'password123');
 
 --
 -- Indexes for dumped tables
