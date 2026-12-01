@@ -42,7 +42,7 @@ public class PropertiesPanel extends JPanel implements ActionListener{
    private JScrollPane scrollpane;
    private LinkedList <Object> lkdlist;
    private PropertyCatalogService propServ;
-   private String[] column= {"Property ID","Location","Price","Status"};
+   private String[] column= {"Property ID","Location","Price ($)","Status"};
    private boolean UpdatingTable = false;
    
     
