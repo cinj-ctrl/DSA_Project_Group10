@@ -38,23 +38,44 @@ public class PropertyBinarySearch {
     }
 
     
-    public static List<Property> searchByPrice(List<Property> properties, double price) {    // Binary search by price, same step 
+    public static List<Property> searchByPrice(List<Property> properties, String rawQuery) {
+        String cleaned = rawQuery.replace(",", "").trim();
         List<Property> sorted = new ArrayList<>(properties);
         sorted.sort(Comparator.comparingDouble(Property::getPrice));
 
-        int low = 0, high = sorted.size();
-        while (low < high) {
-            int mid = (low + high) / 2;
-            if (sorted.get(mid).getPrice() < price) {
-                low = mid + 1;
-            } else {
-                high = mid;
+        List<Property> results = new ArrayList<>();
+
+        try {
+            double target = Double.parseDouble(cleaned);
+            int low = 0, high = sorted.size();
+            while (low < high) {
+                int mid = (low + high) / 2;
+                if (sorted.get(mid).getPrice() < target) {
+                    low = mid + 1;
+                } else {
+                    high = mid;
+                }
             }
+            for (int i = low; i < sorted.size() && sorted.get(i).getPrice() == target; i++) {
+                results.add(sorted.get(i));
+            }
+            if (!results.isEmpty()) {
+                return results;
+            }
+        } catch (NumberFormatException ignored) {
+            // Fall through to prefix match while typing partial numbers
         }
 
-        List<Property> results = new ArrayList<>();
-        for (int i = low; i < sorted.size() && sorted.get(i).getPrice() == price; i++) {
-            results.add(sorted.get(i));
+        java.text.DecimalFormat df = new java.text.DecimalFormat("#,##0.##");
+        for (Property p : sorted) {
+            String plainNum = (p.getPrice() == (long) p.getPrice())
+                    ? String.valueOf((long) p.getPrice())
+                    : String.valueOf(p.getPrice());
+            String formattedNum = df.format(p.getPrice()).replace(",", "");
+
+            if (plainNum.startsWith(cleaned) || formattedNum.startsWith(cleaned)) {
+                results.add(p);
+            }
         }
         return results;
     }

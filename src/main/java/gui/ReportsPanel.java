@@ -71,27 +71,12 @@ public class ReportsPanel extends JPanel implements ActionListener{
         btnGenerateReport.setBounds(420, 27, 150, 25);
         pnlControls.add(btnGenerateReport);
         
-//        pnlSummary = new JPanel();
-//        pnlSummary.setLayout(null);
-//        pnlSummary.setBounds(15, 115, 955, 400);
-//        pnlSummary.setBackground(Color.white);
-//        pnlSummary.setBorder(BorderFactory.createTitledBorder("Analytics Summary"));
-//        add(pnlSummary);
-        
-//        txtSummary = new JTextArea();
-//        txtSummary.setEditable(false);
-//        txtSummary.setLineWrap(true);
-//        txtSummary.setWrapStyleWord(true);
-//        
-//        scrollPane = new JScrollPane(txtSummary);
-//        scrollPane.setBounds(10, 25, 930, 360);
-//        pnlSummary.add(scrollPane);
-        
         String[] columns = {"Property ID", "Location", "Price ($)", "Status", "Buyer / Client ID"};
         tableModel = new DefaultTableModel(columns, 0);
         table = new JTable(tableModel);
         scrollPane = new JScrollPane(table);
         scrollPane.setBounds(15, 140, 955, 280);
+        table.setEnabled(false);
         add(scrollPane);
         
         btnGenerateReport.addActionListener(this);
@@ -105,28 +90,6 @@ public class ReportsPanel extends JPanel implements ActionListener{
         loadReportData();
         
     }
-    
-    private String resolveBuyerLabel(Property p) {
-    if ("Available".equalsIgnoreCase(p.getStatus())) {
-        return "Property not sold";
-    }
-    try {
-        String clientId = transacService.getClientIdByPropertyId(p.getPropertyId());
-        if (clientId != null && !clientId.trim().isEmpty()) {
-            String cleanId = clientId.trim();
-            String clientName = clientservice.getClientNameById(cleanId);
-            if (clientName != null && !clientName.trim().isEmpty()) {
-                return cleanId + " - " + clientName.trim();
-            }
-            return cleanId;
-        }
-    } catch (Exception ex) {
-        System.err.println("Error resolving buyer for " + p.getPropertyId() + ": " + ex.getMessage());
-    }
-    return "Property not sold";
-}
-    
-    
 
     @Override
     public void actionPerformed(ActionEvent e) {
@@ -155,17 +118,40 @@ public class ReportsPanel extends JPanel implements ActionListener{
             JOptionPane.showMessageDialog(this, "Sorting error: " + ex.getMessage());
         }
     }
+    
+    
+    private String resolveBuyerLabel(Property p) {
+        if ("Available".equalsIgnoreCase(p.getStatus())) {
+            return "Property not sold";
+        }
+        try {
+            String clientId = transacService.getClientIdByPropertyId(p.getPropertyId());
+            if (clientId != null && !clientId.trim().isEmpty()) {
+                String cleanId = clientId.trim();
+                String clientName = clientservice.getClientNameById(cleanId);
+                if (clientName != null && !clientName.trim().isEmpty()) {
+                    return cleanId + " - " + clientName.trim();
+                }
+                return "Client Unkown/Removed";
+            }
+        } catch (Exception ex) {
+            System.err.println("Error resolving buyer for " + p.getPropertyId() + ": " + ex.getMessage());
+        }
+        return "Property not sold";
+    }
 
+    
     private void updateTableWithList(List<Property> list) {
         tableModel.setRowCount(0);
         double totalValuation = 0;
         int availableCount = 0;
-
+        java.text.DecimalFormat priceFormat = new java.text.DecimalFormat("#,##0.##");
+        
         for (Property p : list) {
-            tableModel.addRow(new Object[]{
+                tableModel.addRow(new Object[]{
                 p.getPropertyId(),
                 p.getLocation(),
-                p.getPrice(),
+                priceFormat.format(p.getPrice()),
                 p.getStatus(),
                 resolveBuyerLabel(p)
             });
@@ -178,6 +164,7 @@ public class ReportsPanel extends JPanel implements ActionListener{
                 list.size(), availableCount, totalValuation));
     }
     
+    
     public void loadReportData() {
         tableModel.setRowCount(0);
         try {
@@ -186,10 +173,11 @@ public class ReportsPanel extends JPanel implements ActionListener{
             int availableCount = 0;
 
             for (Property p : list) {
-                tableModel.addRow(new Object[]{
+                java.text.DecimalFormat priceFormat = new java.text.DecimalFormat("#,##0"); // or "#,##0" for commas
+                    tableModel.addRow(new Object[]{
                     p.getPropertyId(),
                     p.getLocation(),
-                    p.getPrice(),
+                    priceFormat.format(p.getPrice()),
                     p.getStatus(),
                     resolveBuyerLabel(p)
                 });
