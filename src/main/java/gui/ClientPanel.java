@@ -3,6 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package gui;
+import ds.ClientHashTable;
 import model.Client;
 import gui.GUITheme;
 import java.awt.Color;
@@ -17,7 +18,7 @@ import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
 import service.ClientRegistryService;
 
-public class ClientGUI extends JPanel implements ActionListener {
+public class ClientPanel extends JPanel implements ActionListener {
 
     private JPanel pnlClientForm, pnlClientTable;
     private JLabel lblClientTitle, lblClientID, lblClientName;
@@ -29,7 +30,7 @@ public class ClientGUI extends JPanel implements ActionListener {
     private JTextField txfSearchClient;
 
     private JButton btnAddClient, btnUpdateClient;
-    private JButton btnDeleteClient, btnClearForm, btnSearchClient;
+    private JButton btnDeleteClient, btnSearchClient;
 
     private JComboBox<String> cbSearchClient;
     private JTable tblClientRecords;
@@ -38,13 +39,14 @@ public class ClientGUI extends JPanel implements ActionListener {
     private TableRowSorter<DefaultTableModel> sorter;
 
     private ClientRegistryService clientService;
+    private ClientHashTable clientHashTable = new ClientHashTable();
     private boolean isUpdatingTable = false;
 
     private static final String[] columnNames = {
         "Client ID", "Name", "Contact Info", "Properties Owned"
     };
 
-    public ClientGUI() {
+    public ClientPanel() {
         setSize(1000, 600);
         setLayout(null);
 
@@ -128,11 +130,6 @@ public class ClientGUI extends JPanel implements ActionListener {
         btnDeleteClient.addActionListener(this);
         pnlClientForm.add(btnDeleteClient);
 
-        btnClearForm = new JButton("Clear");
-        btnClearForm.setBounds(290, 290, 80, 35);
-        btnClearForm.addActionListener(this);
-        pnlClientForm.add(btnClearForm);
-
         // RIGHT PANEL TITLE
         lblTableTitle = new JLabel("Client Records");
         lblTableTitle.setBounds(10, 5, 150, 30);
@@ -145,27 +142,10 @@ public class ClientGUI extends JPanel implements ActionListener {
 
         cbSearchClient = new JComboBox<>(new String[]{"Client ID", "Name"});
         cbSearchClient.setBounds(85, 40, 100, 25);
-        cbSearchClient.addActionListener(e -> applySearchFilter());
         pnlClientTable.add(cbSearchClient);
 
         txfSearchClient = new JTextField();
         txfSearchClient.setBounds(195, 40, 210, 25);
-        txfSearchClient.getDocument().addDocumentListener(new DocumentListener() {
-            @Override
-            public void insertUpdate(DocumentEvent e) {
-                applySearchFilter();
-            }
-
-            @Override
-            public void removeUpdate(DocumentEvent e) {
-                applySearchFilter();
-            }
-
-            @Override
-            public void changedUpdate(DocumentEvent e) {
-                applySearchFilter();
-            }
-        });
         pnlClientTable.add(txfSearchClient);
 
         btnSearchClient = new JButton("Search");
@@ -213,79 +193,11 @@ public class ClientGUI extends JPanel implements ActionListener {
         GUITheme.styleButton(btnAddClient, GUITheme.NAVY_PRIMARY);
         GUITheme.styleButton(btnUpdateClient, GUITheme.NAVY_PRIMARY);
         GUITheme.styleButton(btnDeleteClient, GUITheme.NAVY_PRIMARY);
-        GUITheme.styleButton(btnClearForm, GUITheme.NAVY_PRIMARY);
+        GUITheme.styleButton(btnSearchClient, GUITheme.NAVY_PRIMARY);
 
         GUITheme.styleTable(tblClientRecords, scrollpane);
 
         loadClients();
-    }
-
-    private String getCellString(int row, int col) {
-        Object value = tableModel.getValueAt(row, col);
-        return value == null ? "" : value.toString();
-    }
-
-    private int getSearchColumnIndex() {
-        Object selected = cbSearchClient.getSelectedItem();
-        if ("Name".equals(selected)) {
-            return 1;
-        }
-        return 0;
-    }
-
-    private void applySearchFilter() {
-        String searchText = txfSearchClient.getText().trim();
-        if (searchText.isEmpty()) {
-            sorter.setRowFilter(null);
-            return;
-        }
-        int column = getSearchColumnIndex();
-        sorter.setRowFilter(RowFilter.regexFilter("(?i)" + Pattern.quote(searchText), column));
-    }
-
-    // LOAD CLIENTS
-    public void loadClients() {
-        isUpdatingTable = true;
-        try {
-            tblClientRecords.clearSelection();
-            tableModel.setRowCount(0);
-
-            for (model.Client c : clientService.getAllClients()) {
-                tableModel.addRow(new Object[]{
-                    c.getClientId(),
-                    c.getName(),
-                    c.getContactInfo(),
-                    c.getpropertiesowned()
-                });
-            }
-
-            applySearchFilter();
-        } catch (SQLException ex) {
-            JOptionPane.showMessageDialog(
-                this,
-                "Failed to load clients: " + ex.getMessage(),
-                "Database Error",
-                JOptionPane.ERROR_MESSAGE
-            );
-        } finally {
-            isUpdatingTable = false;
-        }
-    }
-
-    // CLEAR FIELDS
-    private void clearFields() {
-        isUpdatingTable = true;
-        try {
-            tblClientRecords.clearSelection();
-        } finally {
-            isUpdatingTable = false;
-        }
-        txfClientID.setText("");
-        txfClientName.setText("");
-        txfContactInfo.setText("");
-        txfPropertiesOwned.setText("");
-        txfClientID.setEditable(true);
-        txfClientID.requestFocusInWindow();
     }
 
     @Override
@@ -410,14 +322,90 @@ public class ClientGUI extends JPanel implements ActionListener {
             }
         }
 
-        // CLEAR FORM
-        else if (source == btnClearForm) {
-            clearFields();
-        }
-
         // SEARCH CLIENT
         else if (source == btnSearchClient) {
             applySearchFilter();
+            String query = txfSearchClient.getText().trim();
+            if (!query.isEmpty() && "Client ID".equals(cbSearchClient.getSelectedItem())) {
+                Client matched = clientHashTable.get(query);
+                if (matched != null) {
+                    txfClientID.setText(matched.getClientId());
+                    txfClientName.setText(matched.getName());
+                    txfContactInfo.setText(matched.getContactInfo());
+                    txfPropertiesOwned.setText(String.valueOf(matched.getpropertiesowned()));
+                }
+            }
         }
     }
+    
+    private String getCellString(int row, int col) {
+        Object value = tableModel.getValueAt(row, col);
+        return value == null ? "" : value.toString();
+    }
+
+    private int getSearchColumnIndex() {
+        Object selected = cbSearchClient.getSelectedItem();
+        if ("Name".equals(selected)) {
+            return 1;
+        }
+        return 0;
+    }
+
+    private void applySearchFilter() {
+        String searchText = txfSearchClient.getText().trim();
+        if (searchText.isEmpty()) {
+            sorter.setRowFilter(null);
+            return;
+        }
+        int column = getSearchColumnIndex();
+        sorter.setRowFilter(RowFilter.regexFilter("(?i)" + Pattern.quote(searchText), column));
+    }
+
+    // LOAD CLIENTS
+    public void loadClients() {
+        isUpdatingTable = true;
+        try {
+            tblClientRecords.clearSelection();
+            tableModel.setRowCount(0);
+
+            clientHashTable = new ClientHashTable();
+            for (model.Client c : clientService.getAllClients()) {
+                clientHashTable.put(c);
+                tableModel.addRow(new Object[]{
+                    c.getClientId(),
+                    c.getName(),
+                    c.getContactInfo(),
+                    c.getpropertiesowned()
+                });
+            }
+
+            applySearchFilter();
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Failed to load clients: " + ex.getMessage(),
+                "Database Error",
+                JOptionPane.ERROR_MESSAGE
+            );
+        } finally {
+            isUpdatingTable = false;
+        }
+    }
+
+    // CLEAR FIELDS
+    private void clearFields() {
+        isUpdatingTable = true;
+        try {
+            tblClientRecords.clearSelection();
+        } finally {
+            isUpdatingTable = false;
+        }
+        txfClientID.setText("");
+        txfClientName.setText("");
+        txfContactInfo.setText("");
+        txfPropertiesOwned.setText("");
+        txfClientID.setEditable(true);
+        txfClientID.requestFocusInWindow();
+    }
+    
 }

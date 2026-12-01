@@ -14,7 +14,7 @@ import java.util.ArrayList;
  *
  * @author GRRD
  */
-public class transactionService {
+public class TransactionRecordService {
     
     public List<Transaction> getAllTransactions() throws SQLException{
         

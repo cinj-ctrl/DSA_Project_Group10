@@ -4,9 +4,9 @@
 
 package gui;
 
-import gui.propertiesGUI;
-import gui.ReportControls;
-import gui.ClientGUI;
+import gui.PropertiesPanel;
+import gui.ReportsPanel;
+import gui.ClientPanel;
 import gui.TransactionPanel;
 import gui.GUITheme;
 import java.awt.Color;
@@ -29,14 +29,14 @@ public class MainFrame extends JFrame implements ActionListener{
     private JPanel pnlHeader;
     private JPanel defPanel;
     
-    private propertiesGUI propGui;
-    private ReportControls reportControls;
-    private ClientGUI clientgui;
+    private PropertiesPanel propertiesPNL;
+    private ReportsPanel reportPNL;
+    private ClientPanel clientPNL;
     
-    propertiesGUI properties = new propertiesGUI();
+    PropertiesPanel properties = new PropertiesPanel();
     TransactionPanel transactionPanel = new TransactionPanel();
-    ReportControls rcontrols = new ReportControls();
-    ClientGUI client = new ClientGUI();
+    ReportsPanel rcontrols = new ReportsPanel();
+    ClientPanel client = new ClientPanel();
     
             
     public MainFrame() {
@@ -97,14 +97,9 @@ public class MainFrame extends JFrame implements ActionListener{
         btnClient.addActionListener(this);
         btnReports.addActionListener(this);           
 
-//        add(properties);
-//        add(transactionPanel);
-//        add(rcontrols);
-//        add(client);
-
-    transactionPanel.setPropertiesGUI(properties);
-    transactionPanel.setReportControls(rcontrols);
-    transactionPanel.setClientGUI(client);
+        transactionPanel.setPropertiesGUI(properties);
+        transactionPanel.setReportControls(rcontrols);
+        transactionPanel.setClientGUI(client);
         
         defPanel = properties;
         add(defPanel);
@@ -112,16 +107,16 @@ public class MainFrame extends JFrame implements ActionListener{
     
     
     
-    public void setPropertiesGUI(propertiesGUI propGui) {
-    this.propGui = propGui;
+    public void setPropertiesGUI(PropertiesPanel propertiesPNL) {
+    this.propertiesPNL = propertiesPNL;
     }
 
-    public void setReportControls(ReportControls reportControls) {
-    this.reportControls = reportControls;
+    public void setReportControls(ReportsPanel reportPNL) {
+    this.reportPNL = reportPNL;
     }
     
-    public void setclientgui(ClientGUI clientgui) {
-    this.clientgui = clientgui;
+    public void setclientgui(ClientPanel clientPNL) {
+    this.clientPNL = clientPNL;
     }
     
 
@@ -173,18 +168,15 @@ public class MainFrame extends JFrame implements ActionListener{
         GUITheme.styleButton(btn, active ? GUITheme.ACCENT_BLUE : GUITheme.NAVY_ACTIVE);
     }
 
-    private void setActiveNav(JButton activeBtn) {
-        styleNavButton(btnProperties, activeBtn == btnProperties);
-        styleNavButton(btnTransaction, activeBtn == btnTransaction);
-        styleNavButton(btnClient, activeBtn == btnClient);
-        styleNavButton(btnReports, activeBtn == btnReports);
-    }
+//    private void setActiveNav(JButton activeBtn) {
+//        styleNavButton(btnProperties, activeBtn == btnProperties);
+//        styleNavButton(btnTransaction, activeBtn == btnTransaction);
+//        styleNavButton(btnClient, activeBtn == btnClient);
+//        styleNavButton(btnReports, activeBtn == btnReports);
+//    }
 }
     
-//    public static void main(String[] args) {
-//        SwingUtilities.invokeLater(() -> {
-////            new MainFrame().setVisible(true);
-//        });
+
     
 
     

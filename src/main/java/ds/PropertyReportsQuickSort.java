@@ -11,7 +11,7 @@ import java.util.*;
  *
  * @author GRRD
  */
-public class PropertyQuickSort {
+public class PropertyReportsQuickSort {
     public static void sort(List<Property> properties, boolean ascending) {
         quickSort(properties, 0, properties.size() - 1, ascending);
     }

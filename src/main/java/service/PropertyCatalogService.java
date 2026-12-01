@@ -13,7 +13,7 @@ import java.util.List;
  *
  * @author jobelle
  */
-public class propertyServices {
+public class PropertyCatalogService {
     public List<Property> getAllProperties() throws SQLException {   //get every property from the database and return them as a list
         List<Property> list = new ArrayList<>();
         String query = "SELECT * FROM properties";
@@ -85,7 +85,10 @@ public class propertyServices {
                 throw new SQLException("No property found with ID: " + propertyId);
             }
         }
-    }   
+    }
+     
+     
+     
 }
      
 
