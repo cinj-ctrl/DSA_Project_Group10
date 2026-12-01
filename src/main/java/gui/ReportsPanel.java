@@ -102,11 +102,11 @@ public class ReportsPanel extends JPanel implements ActionListener{
                 if (selectedSorting.equalsIgnoreCase("Sort by Price (High to Low)")) {
                 PropertyReportsQuickSort.sort(list, false);
                 updateTableWithList(list);
-                JOptionPane.showMessageDialog(this, "Report sorted by Price: Low to High.");
+                JOptionPane.showMessageDialog(this, "Report sorted by Price: High to Low.");
             } else if (selectedSorting.equalsIgnoreCase("Sort by Price (Low to High)")) {
                 PropertyReportsQuickSort.sort(list, true);
                 updateTableWithList(list);
-                JOptionPane.showMessageDialog(this, "Report sorted by Price: High to Low.");
+                JOptionPane.showMessageDialog(this, "Report sorted by Price: Low to High.");
             } else if (selectedSorting.equalsIgnoreCase("Sort by Location (A-Z)")) {
                 list.sort(Comparator.comparing(Property::getLocation));
                 updateTableWithList(list);
