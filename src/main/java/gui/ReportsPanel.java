@@ -1,6 +1,6 @@
 package gui;
 
-import ds.PropertyQuickSort;
+import ds.PropertyReportsQuickSort;
 import java.awt.Color;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -11,12 +11,12 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import model.Property;
 import gui.GUITheme;
-import service.propertyServices;
-import service.transactionService;
+import service.PropertyCatalogService;
+import service.TransactionRecordService;
 import service.ClientRegistryService;
 
 
-public class ReportControls extends JPanel implements ActionListener{
+public class ReportsPanel extends JPanel implements ActionListener{
     
     private JPanel pnlControls, pnlSummary;
     private JLabel lblMetrics, statsLabel;;
@@ -27,16 +27,16 @@ public class ReportControls extends JPanel implements ActionListener{
     private JTextArea txtSummary;
     private JScrollPane scrollPane;
     private LinkedList<Object> linkedlist;
-    private propertyServices properties;
-    private transactionService transacService;
+    private PropertyCatalogService properties;
+    private TransactionRecordService transacService;
     private ClientRegistryService clientservice;
     
     
-    public ReportControls(){
+    public ReportsPanel(){
         setLayout(null);
         setBackground(Color.white);
-        this.properties = new propertyServices();
-        this.transacService = new transactionService();
+        this.properties = new PropertyCatalogService();
+        this.transacService = new TransactionRecordService();
         this.clientservice = new ClientRegistryService();
         
         linkedlist = new LinkedList<>();
@@ -137,11 +137,11 @@ public class ReportControls extends JPanel implements ActionListener{
             
             if (e.getSource() == btnGenerateReport){
                 if (selectedSorting.equalsIgnoreCase("Sort by Price (High to Low)")) {
-                PropertyQuickSort.sort(list, false);
+                PropertyReportsQuickSort.sort(list, false);
                 updateTableWithList(list);
                 JOptionPane.showMessageDialog(this, "Report sorted by Price: Low to High.");
             } else if (selectedSorting.equalsIgnoreCase("Sort by Price (Low to High)")) {
-                PropertyQuickSort.sort(list, true);
+                PropertyReportsQuickSort.sort(list, true);
                 updateTableWithList(list);
                 JOptionPane.showMessageDialog(this, "Report sorted by Price: High to Low.");
             } else if (selectedSorting.equalsIgnoreCase("Sort by Location (A-Z)")) {

@@ -73,14 +73,10 @@ public class LoginFrame extends JFrame implements ActionListener {
                 new MainFrame().setVisible(true);
                 this.dispose();
             } else {
-                JOptionPane.showMessageDialog(this, "Invalid credentials. (Default: admin / admin123)", "Login Failed", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Invalid credentials.", "Login Failed", JOptionPane.ERROR_MESSAGE);
             }
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, "Database Error: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
-    }
-
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new LoginFrame().setVisible(true));
     }
 }

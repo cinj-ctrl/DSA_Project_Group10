@@ -17,11 +17,11 @@ import model.Client;
 import model.Property;
 import model.Transaction;
 import service.ClientRegistryService;
-import service.propertyServices;
-import service.transactionService;
-import gui.propertiesGUI;
-import gui.ReportControls;
-import gui.ClientGUI;
+import service.PropertyCatalogService;
+import service.TransactionRecordService;
+import gui.PropertiesPanel;
+import gui.ReportsPanel;
+import gui.ClientPanel;
 import gui.GUITheme;
 import ds.ClientHashTable;
 
@@ -45,13 +45,13 @@ public class TransactionPanel extends JPanel implements ActionListener{
     
     //Backend data to be used in database
     private LinkedList<Object> linkedlist;
-    private transactionService transacService;
-    private propertyServices propService;
+    private TransactionRecordService transacService;
+    private PropertyCatalogService propService;
     private ClientRegistryService clientservice;
     
-    private propertiesGUI propGui;
-    private ReportControls reportControls;
-    private ClientGUI clientGui;
+    private PropertiesPanel propGui;
+    private ReportsPanel reportControls;
+    private ClientPanel clientGui;
     private ClientHashTable clientHashTable;
     
     //Name for table column
@@ -63,8 +63,8 @@ public class TransactionPanel extends JPanel implements ActionListener{
         setBounds(0,0,1000,600);
         setLayout(null);
         
-        this.transacService = new transactionService();
-        this.propService = new propertyServices();
+        this.transacService = new TransactionRecordService();
+        this.propService = new PropertyCatalogService();
         this.clientservice = new ClientRegistryService();
         this.clientHashTable = new ClientHashTable();
         
@@ -109,10 +109,6 @@ public class TransactionPanel extends JPanel implements ActionListener{
         lblClientID.setBounds(20, 200, 100, 50);
         pnlLogTransac.add(lblClientID);
         
-//        lblDate = new JLabel("Date (YYYY-MM-DD):");
-//        lblDate.setBounds(20, 250, 150, 50);
-//        pnlLogTransac.add(lblDate);
-        
         //Left Panel Text Fields
         txfTransacID = new JTextField();
         txfTransacID.setBounds(170, 115, 200, 20);
@@ -127,10 +123,6 @@ public class TransactionPanel extends JPanel implements ActionListener{
         cmbClientId = new JComboBox<>(columnNames);
         cmbClientId.setBounds(170, 215, 200, 20);
         pnlLogTransac.add(cmbClientId);
-        
-//        txfDate = new JTextField();
-//        txfDate.setBounds(170, 265, 200, 20);
-//        pnlLogTransac.add(txfDate);
         
         //Left Panel Button
         btnLogTransac = new JButton("Log Transaction");
@@ -182,22 +174,13 @@ public class TransactionPanel extends JPanel implements ActionListener{
         
     }
     
-    public void setPropertiesGUI(propertiesGUI propGui) {
-    this.propGui = propGui;}
-    
-    public void setReportControls(ReportControls reportControls) {
-        this.reportControls = reportControls;}
-    
-    public void setClientGUI(ClientGUI clientGui) {
-        this.clientGui = clientGui;}
-
+   
     @Override
     public void actionPerformed(ActionEvent e) {
         if(e.getSource() == btnLogTransac){
             
             try{
             //Gets value from text fields and turn them into strings
-            
             
             String transacID = txfTransacID.getText().trim();
             String selectedProperty = cmbPropertyId.getSelectedItem().toString();
@@ -206,16 +189,11 @@ public class TransactionPanel extends JPanel implements ActionListener{
             String clientID = selectedClient.split(" - ")[0].trim();
             String date = LocalDate.now().toString();
 
-               
-            
             //If all the text fields have text then do this:
             if (!transacID.isEmpty() && !propertyID.isEmpty() && !clientID.isEmpty() && !date.isEmpty()){
                 
-                
                 //FUNCTION THAT ADDS INPUT TO TABLE
-                logTransaction(transacID, propertyID, clientID, date);
-                
-                    
+                logTransaction(transacID, propertyID, clientID, date);     
                 
             }
             //If at least ONE text field is empty: display error message:
@@ -231,6 +209,15 @@ public class TransactionPanel extends JPanel implements ActionListener{
             loadDataTable();
         }
     }
+    
+     public void setPropertiesGUI(PropertiesPanel propGui) {
+    this.propGui = propGui;}
+    
+    public void setReportControls(ReportsPanel reportControls) {
+        this.reportControls = reportControls;}
+    
+    public void setClientGUI(ClientPanel clientGui) {
+        this.clientGui = clientGui;}
     
     public void loadDataTable(){
         tableModel.setRowCount(0);
@@ -309,20 +296,7 @@ public class TransactionPanel extends JPanel implements ActionListener{
             if (cmbPropertyId.getItemCount() > 0) {
                 cmbPropertyId.setSelectedIndex(0);
             }
-
                 
-//                
-//                //Clears textFields and sets selected index for combo boxes to zero
-//                txfTransacID.setText("");
-//                cmbClientId.setSelectedIndex(0);
-//                cmbPropertyId.setSelectedIndex(0);
-                
-                
-                //Check linked list value FOR DEBUGGING
-                    //System.out.println(linkedlist);
-
-                
-
                 JOptionPane.showMessageDialog(this, "Transaction success!");
                     
              } catch(Exception ex){

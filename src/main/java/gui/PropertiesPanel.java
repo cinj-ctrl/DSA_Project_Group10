@@ -10,7 +10,7 @@ package gui;
  * @author jobelle
  */
 import model.Property;
-import service.propertyServices;
+import service.PropertyCatalogService;
 import ds.PropertyBST;
 import gui.GUITheme;
 
@@ -28,7 +28,7 @@ import java.awt.event.MouseEvent;
  *
  * @author jobelle
  */
-public class propertiesGUI extends JPanel implements ActionListener{
+public class PropertiesPanel extends JPanel implements ActionListener{
     
    
    // UI components
@@ -41,19 +41,19 @@ public class propertiesGUI extends JPanel implements ActionListener{
    private DefaultTableModel tmodel;
    private JScrollPane scrollpane;
    private LinkedList <Object> lkdlist;
-   private propertyServices propServ;
+   private PropertyCatalogService propServ;
    private String[] column= {"Property ID","Location","Price","Status"};
    
        
 
     
     
-    propertiesGUI(){
+    PropertiesPanel(){
         
         setSize(1000, 600);
         setLayout(null);
         
-        this.propServ = new propertyServices();
+        this.propServ = new PropertyCatalogService();
         
         tmodel = new DefaultTableModel(column, 0){
         @Override
@@ -211,7 +211,7 @@ public class propertiesGUI extends JPanel implements ActionListener{
                     cbStatus.getSelectedItem().toString()
                 );
                 
-                
+                propServ.addProperty(p);    // save it in the database
                 tmodel.addRow(new Object[]{      // show the new property in the table
                     txtID.getText().trim(),
                     txtloc.getText().trim(),
@@ -224,7 +224,7 @@ public class propertiesGUI extends JPanel implements ActionListener{
                 txtprice.setText("");
                 cbStatus.setSelectedIndex(0);
                 
-                propServ.addProperty(p);    // save it in the database
+                
                 JOptionPane.showMessageDialog(this, "Property added successfully!");
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
@@ -277,7 +277,6 @@ public class propertiesGUI extends JPanel implements ActionListener{
                 txtprice.setText("");
                 cbStatus.setSelectedIndex(0);
                 
-           
         JOptionPane.showMessageDialog(this, "Property updated successfully!");
   
                 } catch (NumberFormatException ex) {                   
@@ -332,8 +331,7 @@ public class propertiesGUI extends JPanel implements ActionListener{
 
     }
     
-    //loads all properties from the database into the table
-    //used when the screen opens and when the search box is empty
+    
     public void loadDataTable(){
         tmodel.setRowCount(0);
      
@@ -344,7 +342,7 @@ public class propertiesGUI extends JPanel implements ActionListener{
             }
 
         }catch(Exception ex){
-            JOptionPane.showMessageDialog(this, "Error occured in processing transaction. Please try again. "+ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Error occured in processing properties. Please try again. "+ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
     
