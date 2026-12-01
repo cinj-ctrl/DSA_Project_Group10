@@ -62,19 +62,37 @@ public class TransactionRecordService {
             }
         }
     }
-            public String getClientIdByPropertyId(String propertyId) throws SQLException {
-            String query = "SELECT clientId FROM transactions WHERE propertyId = ? LIMIT 1";
-            try (Connection conn = DatabaseConnection.getConnection();
-                PreparedStatement pstmt = conn.prepareStatement(query)) {
-                    pstmt.setString(1, propertyId);
-                    try (ResultSet rs = pstmt.executeQuery()) {
-                    if (rs.next()) {
-                    return rs.getString("clientId");
+    
+    
+    
+    public String getClientIdByPropertyId(String propertyId) throws SQLException {
+        String query = "SELECT clientId FROM transactions WHERE propertyId = ? LIMIT 1";
+        try (Connection conn = DatabaseConnection.getConnection();
+            PreparedStatement pstmt = conn.prepareStatement(query)) {
+                pstmt.setString(1, propertyId);
+                try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                return rs.getString("clientId");
                 }
             }
         }
         return null;
     }
+            
+    public String formatPropertyIdForHistory(String propertyId) throws SQLException {
+    String sql = "SELECT isDeleted FROM properties WHERE propertyId = ? AND isDeleted = 0 LIMIT 1";
+    try (Connection conn = DatabaseConnection.getConnection();
+         PreparedStatement pstmt = conn.prepareStatement(sql)) {
+        pstmt.setString(1, propertyId);
+        try (ResultSet rs = pstmt.executeQuery()) {
+            if (rs.next()) {
+                return propertyId;
+            }
+        }
+    }
+    return propertyId + " (Deleted)";
+}        
+            
 }
 
 

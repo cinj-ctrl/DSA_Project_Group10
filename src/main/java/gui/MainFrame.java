@@ -20,10 +20,7 @@ import javax.swing.*;
  */
 public class MainFrame extends JFrame implements ActionListener{
 
-    private JButton btnProperties;
-    private JButton btnTransaction;
-    private JButton btnClient;
-    private JButton btnReports;
+    private JButton btnProperties, btnTransaction, btnClient, btnReports, btnLogout;
     
     private JLabel hdrRealEstatePro;
     private JPanel pnlHeader;
@@ -47,13 +44,9 @@ public class MainFrame extends JFrame implements ActionListener{
         setResizable(false);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         getContentPane().setBackground(GUITheme.BG_CANVAS);
-        
-        //        GUI Theme
-        
-        
+               
         pnlHeader = new JPanel();
         pnlHeader.setLayout(null);
-        pnlHeader.setBackground(Color.gray);
         pnlHeader.setBounds(0, 0, 1000, 70);
         add(pnlHeader);
            
@@ -67,21 +60,25 @@ public class MainFrame extends JFrame implements ActionListener{
         hdrRealEstatePro.setBounds(20, 10, 260, 50);
         
         btnProperties = new JButton("Properties");
-        btnProperties.setBounds(500, 15, 100, 40);
+        btnProperties.setBounds(440, 15, 100, 40);
         pnlHeader.add(btnProperties);
-        
+
         btnTransaction = new JButton("Transactions");
-        btnTransaction.setBounds(610, 15, 120, 40);
+        btnTransaction.setBounds(548, 15, 118, 40);
         pnlHeader.add(btnTransaction);
-        
+
         btnClient = new JButton("Clients");
-        btnClient.setBounds(740, 15, 100, 40);
+        btnClient.setBounds(674, 15, 92, 40);
         pnlHeader.add(btnClient);
-        
+
         btnReports = new JButton("Reports");
-        btnReports.setBounds(850, 15, 100, 40);
+        btnReports.setBounds(774, 15, 96, 40);
         pnlHeader.add(btnReports);
-        
+
+        btnLogout = new JButton("Logout");
+        btnLogout.setBounds(878, 15, 102, 40);
+        pnlHeader.add(btnLogout);
+              
         properties.setBounds(0, 70, 1000, 530);
         transactionPanel.setBounds(0, 70, 1000, 530);
         rcontrols.setBounds(0, 70, 1000, 530);
@@ -91,6 +88,7 @@ public class MainFrame extends JFrame implements ActionListener{
         styleNavButton(btnTransaction, false);
         styleNavButton(btnClient, false);
         styleNavButton(btnReports, false);
+        styleNavButton(btnLogout, false);
         
         btnProperties.addActionListener(this);
         btnTransaction.addActionListener(this);
@@ -100,6 +98,7 @@ public class MainFrame extends JFrame implements ActionListener{
         transactionPanel.setPropertiesGUI(properties);
         transactionPanel.setReportControls(rcontrols);
         transactionPanel.setClientGUI(client);
+        btnLogout.addActionListener(this);
         
         defPanel = properties;
         add(defPanel);
@@ -122,7 +121,12 @@ public class MainFrame extends JFrame implements ActionListener{
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        remove(defPanel); 
+        if (e.getSource() == btnLogout) {
+            logout();
+            return;
+        }
+
+        remove(defPanel);
         
         if (e.getSource() == btnProperties) {
             defPanel = properties;
@@ -164,22 +168,26 @@ public class MainFrame extends JFrame implements ActionListener{
         
         
     }
+    
+    private void logout() {
+        int confirm = JOptionPane.showConfirmDialog(
+            this,
+            "Are you sure you want to log out?",
+            "Confirm Logout",
+            JOptionPane.YES_NO_OPTION
+        );
+
+        if (confirm == JOptionPane.YES_OPTION) {
+            SwingUtilities.invokeLater(() -> {
+                LoginFrame loginFrame = new LoginFrame();
+                loginFrame.setLocationRelativeTo(null);
+                loginFrame.setVisible(true);
+            });
+            dispose();
+        }
+    }
+    
     private void styleNavButton(JButton btn, boolean active) {
         GUITheme.styleButton(btn, active ? GUITheme.ACCENT_BLUE : GUITheme.NAVY_ACTIVE);
     }
-
-//    private void setActiveNav(JButton activeBtn) {
-//        styleNavButton(btnProperties, activeBtn == btnProperties);
-//        styleNavButton(btnTransaction, activeBtn == btnTransaction);
-//        styleNavButton(btnClient, activeBtn == btnClient);
-//        styleNavButton(btnReports, activeBtn == btnReports);
-//    }
 }
-    
-
-    
-
-    
-    
-    
-

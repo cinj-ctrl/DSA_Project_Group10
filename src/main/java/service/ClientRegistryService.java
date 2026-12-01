@@ -23,7 +23,7 @@ public class ClientRegistryService {
                 list.add(new Client(
                     rs.getString("clientid"),
                     rs.getString("name"),
-                    rs.getString("contactinfo"),
+                    rs.getLong("contactinfo"),
                     rs.getInt("propertiesowned")
                 ));
             }
@@ -37,7 +37,7 @@ public class ClientRegistryService {
              PreparedStatement pstmt = conn.prepareStatement(query)) {
             pstmt.setString(1, c.getClientId());
             pstmt.setString(2, c.getName());
-            pstmt.setString(3, c.getContactInfo());
+            pstmt.setLong(3, c.getContactInfo());
             pstmt.setInt(4, c.getpropertiesowned());
             pstmt.executeUpdate();
         }
@@ -48,7 +48,7 @@ public class ClientRegistryService {
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(query)) {
             pstmt.setString(1, c.getName());
-            pstmt.setString(2, c.getContactInfo());
+            pstmt.setLong(2, c.getContactInfo());
             pstmt.setInt(3, c.getpropertiesowned());
             pstmt.setString(4, c.getClientId());
             pstmt.executeUpdate();

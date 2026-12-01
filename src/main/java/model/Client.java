@@ -8,12 +8,12 @@ package model;
     public class Client {
     private String clientId;
     private String name;
-    private String contactInfo;
+    private long contactInfo;
     private int propertiesowned;
 //    public String getClientId;
         
     //CONSTRUCTOR
-    public Client(String clientId, String name, String contactInfo, int propertiesowned ){
+    public Client(String clientId, String name, long contactInfo, int propertiesowned ){
         this.clientId = clientId;
         this.name = name;
         this.contactInfo = contactInfo;
@@ -27,8 +27,8 @@ package model;
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
 
-    public String getContactInfo() { return contactInfo; }
-    public void setContactInfo(String contactInfo) { this.contactInfo = contactInfo; }
+    public long getContactInfo() { return contactInfo; }
+    public void setContactInfo(long contactInfo) { this.contactInfo = contactInfo; }
 
     public int getpropertiesowned() { return propertiesowned; }
     public void setpropertiesowned(int propertiesowned) { this.propertiesowned = propertiesowned; }

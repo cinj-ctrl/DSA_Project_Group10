@@ -94,43 +94,43 @@ public class TransactionPanel extends JPanel implements ActionListener{
         //COMPONENTS
         //Left Panel Labels
         lblLogTransac = new JLabel("Log Transaction");
-        lblLogTransac.setBounds(5, 5, 100, 50);
+        lblLogTransac.setBounds(10, 10, 150, 30);
         pnlLogTransac.add(lblLogTransac);
         
         lblTransacID = new JLabel("Transaction ID:");
-        lblTransacID.setBounds(20, 100, 100, 50);
+        lblTransacID.setBounds(20, 70, 110, 30);
         pnlLogTransac.add(lblTransacID);
         
         lblPropertyID = new JLabel("Property ID:");
-        lblPropertyID.setBounds(20, 150, 100, 50);
+        lblPropertyID.setBounds(20, 120, 110, 30);
         pnlLogTransac.add(lblPropertyID);
         
         lblClientID = new JLabel("Client ID:");
-        lblClientID.setBounds(20, 200, 100, 50);
+        lblClientID.setBounds(20, 170, 110, 30);
         pnlLogTransac.add(lblClientID);
         
         //Left Panel Text Fields
         txfTransacID = new JTextField();
-        txfTransacID.setBounds(170, 115, 200, 20);
+        txfTransacID.setBounds(140, 70, 220, 25);
         pnlLogTransac.add(txfTransacID);
         
         
         //COMBO BOX OPTIONS ARE TEMPORARY UNTIL PROPERTY AND CLIENT DATA CAN BE ACCESSED IS IMPLEMENTED
         cmbPropertyId = new JComboBox<>();
-        cmbPropertyId.setBounds(170, 165, 200, 20);
+        cmbPropertyId.setBounds(140, 120, 220, 25);
         pnlLogTransac.add(cmbPropertyId);
         
         cmbClientId = new JComboBox<>(columnNames);
-        cmbClientId.setBounds(170, 215, 200, 20);
+        cmbClientId.setBounds(140, 170, 220, 25);
         pnlLogTransac.add(cmbClientId);
         
         //Left Panel Button
         btnLogTransac = new JButton("Log Transaction");
-        btnLogTransac.setBounds(50, 330, 280, 30);
+        btnLogTransac.setBounds(50, 225, 280, 30);
         pnlLogTransac.add(btnLogTransac);
         
         btnRefreshPage = new JButton("Refresh Page");
-        btnRefreshPage.setBounds(50, 380, 280, 30);
+        btnRefreshPage.setBounds(50, 270, 280, 30);
         pnlLogTransac.add(btnRefreshPage);
         
         //Right Panel Label
@@ -210,7 +210,7 @@ public class TransactionPanel extends JPanel implements ActionListener{
         }
     }
     
-     public void setPropertiesGUI(PropertiesPanel propGui) {
+    public void setPropertiesGUI(PropertiesPanel propGui) {
     this.propGui = propGui;}
     
     public void setReportControls(ReportsPanel reportControls) {
@@ -241,20 +241,23 @@ public class TransactionPanel extends JPanel implements ActionListener{
                     : "Unknown Client";
             String clientLabel = clientId + " - " + clientName;
 
+            String displayPropertyId = transacService.formatPropertyIdForHistory(t.getPropertyId());
+            
             tableModel.addRow(new Object[]{
                 t.getTransactionId(),
-                t.getPropertyId(),
+                displayPropertyId,
                 clientLabel,
                 t.getDate()
             });
-        }
-            
-            
+        }         
             
             List<Property> properties = propService.getAllProperties();
+            
+            java.text.DecimalFormat priceFormat = new java.text.DecimalFormat("#,##0.##");
             for(Property p : properties){
                 if ("Available".equalsIgnoreCase(p.getStatus())) {
-                    cmbPropertyId.addItem(p.getPropertyId() + " - " + p.getLocation() + " ($" + p.getPrice() + ")");
+                    String item = p.getPropertyId() + " - " + p.getLocation() + " ($" + priceFormat.format(p.getPrice()) + ")";
+                    cmbPropertyId.addItem(item);
                 }
             }
             
@@ -302,7 +305,5 @@ public class TransactionPanel extends JPanel implements ActionListener{
              } catch(Exception ex){
                  JOptionPane.showMessageDialog(this, "Error occured in processing transaction. Please try again. "+ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
              }
-    }
-    
-    
+    }     
 }

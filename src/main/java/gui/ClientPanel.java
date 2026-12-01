@@ -30,7 +30,7 @@ public class ClientPanel extends JPanel implements ActionListener {
     private JTextField txfSearchClient;
 
     private JButton btnAddClient, btnUpdateClient;
-    private JButton btnDeleteClient, btnSearchClient;
+    private JButton btnDeleteClient, btnRefreshTable, btnClearForm;
 
     private JComboBox<String> cbSearchClient;
     private JTable tblClientRecords;
@@ -116,19 +116,24 @@ public class ClientPanel extends JPanel implements ActionListener {
 
         // BUTTONS
         btnAddClient = new JButton("Add");
-        btnAddClient.setBounds(20, 290, 80, 35);
+        btnAddClient.setBounds(50, 275, 80, 30);
         btnAddClient.addActionListener(this);
         pnlClientForm.add(btnAddClient);
 
         btnUpdateClient = new JButton("Update");
-        btnUpdateClient.setBounds(110, 290, 80, 35);
+        btnUpdateClient.setBounds(150, 275, 80, 30);
         btnUpdateClient.addActionListener(this);
         pnlClientForm.add(btnUpdateClient);
 
         btnDeleteClient = new JButton("Delete");
-        btnDeleteClient.setBounds(200, 290, 80, 35);
+        btnDeleteClient.setBounds(250, 275, 80, 30);
         btnDeleteClient.addActionListener(this);
         pnlClientForm.add(btnDeleteClient);
+        
+        btnClearForm = new JButton("Clear Fields");
+        btnClearForm.setBounds(115, 320, 150, 30);
+        btnClearForm.addActionListener(this);
+        pnlClientForm.add(btnClearForm);
 
         // RIGHT PANEL TITLE
         lblTableTitle = new JLabel("Client Records");
@@ -142,16 +147,33 @@ public class ClientPanel extends JPanel implements ActionListener {
 
         cbSearchClient = new JComboBox<>(new String[]{"Client ID", "Name"});
         cbSearchClient.setBounds(85, 40, 100, 25);
+        cbSearchClient.addActionListener(e -> applySearchFilter());
         pnlClientTable.add(cbSearchClient);
 
         txfSearchClient = new JTextField();
         txfSearchClient.setBounds(195, 40, 210, 25);
+        txfSearchClient.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            @Override
+            public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                applySearchFilter();
+            }
+
+            @Override
+            public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                applySearchFilter();
+            }
+
+            @Override
+            public void changedUpdate(javax.swing.event.DocumentEvent e) {
+                applySearchFilter();
+            }
+        });
         pnlClientTable.add(txfSearchClient);
 
-        btnSearchClient = new JButton("Search");
-        btnSearchClient.setBounds(415, 40, 100, 25);
-        btnSearchClient.addActionListener(this);
-        pnlClientTable.add(btnSearchClient);
+        btnRefreshTable = new JButton("Refresh");
+        btnRefreshTable.setBounds(415, 40, 134, 25);
+        btnRefreshTable.addActionListener(this);
+        pnlClientTable.add(btnRefreshTable);
 
         // TABLE
         tblClientRecords = new JTable(tableModel);
@@ -162,7 +184,7 @@ public class ClientPanel extends JPanel implements ActionListener {
         tblClientRecords.setRowSorter(sorter);
 
         scrollpane = new JScrollPane(tblClientRecords);
-        scrollpane.setBounds(10, 80, 540, 380);
+        scrollpane.setBounds(10, 70, 540, 400);
         pnlClientTable.add(scrollpane);
 
         // SELECT TABLE ROW
@@ -179,7 +201,7 @@ public class ClientPanel extends JPanel implements ActionListener {
                     txfClientName.setText(getCellString(modelRow, 1));
                     txfContactInfo.setText(getCellString(modelRow, 2));
                     txfPropertiesOwned.setText(getCellString(modelRow, 3));
-                    txfClientID.setEditable(true);
+                    txfClientID.setEditable(false);
                 }
             }
         });
@@ -193,7 +215,8 @@ public class ClientPanel extends JPanel implements ActionListener {
         GUITheme.styleButton(btnAddClient, GUITheme.NAVY_PRIMARY);
         GUITheme.styleButton(btnUpdateClient, GUITheme.NAVY_PRIMARY);
         GUITheme.styleButton(btnDeleteClient, GUITheme.NAVY_PRIMARY);
-        GUITheme.styleButton(btnSearchClient, GUITheme.NAVY_PRIMARY);
+        GUITheme.styleButton(btnRefreshTable, GUITheme.NAVY_PRIMARY);
+        GUITheme.styleButton(btnClearForm, GUITheme.NAVY_PRIMARY);
 
         GUITheme.styleTable(tblClientRecords, scrollpane);
 
@@ -217,8 +240,9 @@ public class ClientPanel extends JPanel implements ActionListener {
             }
 
             try {
+              long contct = Long.parseLong(contact);
               int prop = Integer.parseInt(properties);
-                model.Client c = new model.Client(id, name, contact, prop);
+                Client c = new model.Client(id, name, contct, prop);
                 clientService.addClient(c);
 
                 loadClients();
@@ -261,8 +285,9 @@ public class ClientPanel extends JPanel implements ActionListener {
             }
 
             try {
+                long contct = Long.parseLong(contact);
                 int prop = Integer.parseInt(properties);
-                model.Client c = new model.Client(id, name, contact, prop);
+                Client c = new model.Client(id, name, contct, prop);
                 clientService.updateClient(c);
 
                 loadClients();
@@ -321,20 +346,16 @@ public class ClientPanel extends JPanel implements ActionListener {
                 }
             }
         }
+        
+        // CLEAR FORM
+        else if (source == btnClearForm) {
+            clearFields();
+        }
 
-        // SEARCH CLIENT
-        else if (source == btnSearchClient) {
-            applySearchFilter();
-            String query = txfSearchClient.getText().trim();
-            if (!query.isEmpty() && "Client ID".equals(cbSearchClient.getSelectedItem())) {
-                Client matched = clientHashTable.get(query);
-                if (matched != null) {
-                    txfClientID.setText(matched.getClientId());
-                    txfClientName.setText(matched.getName());
-                    txfContactInfo.setText(matched.getContactInfo());
-                    txfPropertiesOwned.setText(String.valueOf(matched.getpropertiesowned()));
-                }
-            }
+        // REFRESH TABLE
+        else if (source == btnRefreshTable) {
+            txfSearchClient.setText("");
+            loadClients();
         }
     }
     
